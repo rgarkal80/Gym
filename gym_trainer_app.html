@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RG FITNESS — ट्रेनर हब व तारखेवाईज डायरी</title>
+  <meta name="description" content="RG Fitness (Rushi Garkal) साठी क्लायंट डेटाबेस, रोजचा WhatsApp वर्कआउट रिपोर्ट, तारखेवाईज इतिहास, PPL ट्रॅकर आणि डाएट व बजेट प्लॅनर." />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      line-height: 1.5;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .surface-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .surface-subtle {
+      background: var(--content);
+      border: 1px solid var(--card-border);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { filter: brightness(0.95); }
+    .btn-ghost {
+      color: var(--muted-foreground);
+    }
+    .btn-ghost:hover {
+      background: var(--content);
+      color: var(--foreground);
+    }
+    .badge-success {
+      background: color-mix(in srgb, var(--success) 15%, transparent);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 32%, transparent);
+    }
+    .badge-warning {
+      background: color-mix(in srgb, var(--warning) 16%, transparent);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+    }
+    .badge-error {
+      background: color-mix(in srgb, var(--error) 15%, transparent);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 32%, transparent);
+    }
+    .badge-primary {
+      background: color-mix(in srgb, var(--primary) 13%, transparent);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
+    }
+    .badge-neutral {
+      background: var(--content);
+      color: var(--muted-foreground);
+      border: 1px solid var(--border);
+    }
+    .input-field {
+      width: 100%;
+      background: var(--background);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.875rem;
+      line-height: 1.4;
+      outline: none;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .input-field::placeholder { color: var(--placeholder); }
+    .input-field:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+    .tab-active {
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary);
+      font-weight: 600;
+    }
+    .tab-inactive {
+      color: var(--muted-foreground);
+      border-bottom: 2px solid transparent;
+    }
+    .tab-inactive:hover { color: var(--foreground); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .modal-backdrop {
+      background: rgba(0, 0, 0, 0.54);
+      backdrop-filter: blur(2px);
+    }
+    .cal-cell-active {
+      border-color: var(--primary) !important;
+      background: color-mix(in srgb, var(--primary) 12%, transparent) !important;
+    }
+    .cal-cell-today {
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .chip-btn {
+      background: var(--content);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+      border-radius: 9999px;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+    .chip-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    @media print {
+      header, nav, .no-print, #modal-root, #toast-root { display: none !important; }
+      body { background: #ffffff !important; color: #111111 !important; }
+      .surface-card, .surface-subtle { border: 1px solid #d1d5db !important; box-shadow: none !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="app" class="flex flex-col min-h-screen">
+    <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)] no-print">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5">
+        <div class="flex items-center justify-between gap-2 h-14">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 btn-primary font-bold text-xs tracking-tight">RG</div>
+            <div class="min-w-0">
+              <h1 id="app-title" class="text-sm sm:text-base font-bold leading-tight truncate">RG FITNESS — ट्रेनर हब</h1>
+              <p id="app-subtitle" class="text-xs text-[var(--muted-foreground)] truncate hidden sm:block">Rushi Garkal · Dream Fitness · तारखेवाईज वर्कआउट, क्लायंट व डाएट</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button id="btn-lang-toggle" type="button" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">EN</button>
+            <button id="btn-data-modal" type="button" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 cursor-pointer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span class="hidden sm:inline" id="lbl-backup">बॅकअप</span>
+            </button>
+            <button id="btn-quick-search-open" type="button" class="btn-primary px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span id="lbl-id-search">ID शोधा</span>
+            </button>
+          </div>
+        </div>
+        <nav id="tab-nav" class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar -mb-px" aria-label="Primary"></nav>
+      </div>
+    </header>
+
+    <div id="storage-warning" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-5 pt-3">
+      <div class="badge-warning rounded-lg px-3 py-2 text-xs" id="storage-warning-text"></div>
+    </div>
+
+    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 pb-12"></main>
+  </div>
+
+  <div id="modal-root" class="no-print"></div>
+  <div id="toast-root" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 items-center pointer-events-none px-3 w-full max-w-sm no-print"></div>
+  <datalist id="client-id-datalist"></datalist>
+  <datalist id="exercise-datalist"></datalist>
+  <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'rg_fitness_hub_v2';
+      let storageAvailable = true;
+
+      // ---- REAL SEED DATA FROM Rushi_gym-ok5sxy.xlsx ----
+      const SEED_CLIENTS = [
+        {"id":"2568","name":"Amol jadhav","phone":"9822973993","sessionStart":"2026-06-15","gymPay":6000,"gymExpiry":"2026-07-01","ptStatus":"Paid","ptPay":0,"ptExpiry":"2026-07-15","ptLeft":12,"timing":"05:00 AM","notes":""},
+        {"id":"2594","name":"Vilas jadhav","phone":"9403969316","sessionStart":"2026-07-10","gymPay":"Free","gymExpiry":"2026-06-15","ptStatus":"Pending","ptPay":5000,"ptExpiry":"2026-08-09","ptLeft":0,"timing":"06:00 AM","notes":""},
+        {"id":"1955","name":"Ajay Kanthale","phone":"9545186975","sessionStart":"2026-06-01","gymPay":8000,"gymExpiry":"2026-05-20","ptStatus":"Paid","ptPay":5000,"ptExpiry":"2026-07-01","ptLeft":8,"timing":"07:00 PM","notes":""},
+        {"id":"2881","name":"Om hearka","phone":"9420030911","sessionStart":"2026-06-15","gymPay":7000,"gymExpiry":"","ptStatus":"Paid","ptPay":5000,"ptExpiry":"2026-07-15","ptLeft":0,"timing":"08:00 AM","notes":""},
+        {"id":"87","name":"Ajum khan","phone":"9850809356","sessionStart":"2026-06-01","gymPay":5000,"gymExpiry":"","ptStatus":"Pending","ptPay":0,"ptExpiry":"2026-07-01","ptLeft":0,"timing":"09:00 AM","notes":""},
+        {"id":"29","name":"Dr.amit kale","phone":"7385245548","sessionStart":"2026-06-01","gymPay":5000,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"2026-07-01","ptLeft":0,"timing":"08:00 AM","notes":""},
+        {"id":"1499","name":"Santosh jadhav","phone":"9763194422","sessionStart":"2026-06-01","gymPay":5000,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"2026-07-01","ptLeft":0,"timing":"09:30 AM","notes":""},
+        {"id":"1498","name":"Ashok gaikwad","phone":"9270706770","sessionStart":"2026-06-06","gymPay":5000,"gymExpiry":"2025-12-01","ptStatus":"None","ptPay":0,"ptExpiry":"2026-07-06","ptLeft":0,"timing":"09:30 AM","notes":""},
+        {"id":"2644","name":"Shubham pawar","phone":"9158555515","sessionStart":"2026-06-11","gymPay":6000,"gymExpiry":"","ptStatus":"Paid","ptPay":5000,"ptExpiry":"2026-07-11","ptLeft":0,"timing":"10:30 AM","notes":""},
+        {"id":"1161","name":"Dr.Akanksha Joshi","phone":"9637694259","sessionStart":"2026-07-01","gymPay":5000,"gymExpiry":"2027-03-01","ptStatus":"Paid","ptPay":5000,"ptExpiry":"2026-07-31","ptLeft":0,"timing":"04:00 PM","notes":""},
+        {"id":"11","name":"Ganesh lande","phone":"9359872609","sessionStart":"2026-06-01","gymPay":2000,"gymExpiry":"","ptStatus":"Paid","ptPay":5000,"ptExpiry":"2026-07-01","ptLeft":0,"timing":"06:30 PM","notes":""},
+        {"id":"2584","name":"Shubham sangle","phone":"7304375332","sessionStart":"2026-06-17","gymPay":6000,"gymExpiry":"","ptStatus":"Paid","ptPay":5000,"ptExpiry":"2026-07-17","ptLeft":0,"timing":"07:00 PM","notes":""},
+        {"id":"2035","name":"Om giri","phone":"7743888445","sessionStart":"2026-06-14","gymPay":7000,"gymExpiry":"2026-03-17","ptStatus":"Paid","ptPay":5000,"ptExpiry":"2026-07-14","ptLeft":0,"timing":"07:00 PM","notes":""},
+        {"id":"2937","name":"ashutosh gaikwad","phone":"8329322833","sessionStart":"2026-06-01","gymPay":1500,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"2026-07-01","ptLeft":0,"timing":"07:00 AM","notes":""},
+        {"id":"2988","name":"Shardul Bahir","phone":"8999089954","sessionStart":"2026-06-04","gymPay":5000,"gymExpiry":"","ptStatus":"Paid","ptPay":5000,"ptExpiry":"2026-07-04","ptLeft":0,"timing":"07:00 AM","notes":""},
+        {"id":"2318","name":"Mayuri jadhav","phone":"8108768214","sessionStart":"2026-06-04","gymPay":7000,"gymExpiry":"","ptStatus":"Paid","ptPay":5000,"ptExpiry":"2026-07-04","ptLeft":0,"timing":"08:00 PM","notes":""},
+        {"id":"2478","name":"Ayush Sahebrao Jadhav","phone":"8087892292","sessionStart":"2026-05-30","gymPay":8000,"gymExpiry":"","ptStatus":"Paid","ptPay":5000,"ptExpiry":"2026-06-29","ptLeft":0,"timing":"07:00 AM","notes":""},
+        {"id":"3039","name":"Saurav bansode","phone":"8668774926","sessionStart":"2026-06-25","gymPay":5800,"gymExpiry":"","ptStatus":"Paid","ptPay":5000,"ptExpiry":"2026-07-25","ptLeft":0,"timing":"11:00 AM","notes":""},
+        {"id":"3053","name":"nikhil sawant","phone":"9112917547","sessionStart":"","gymPay":4000,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"06:00 AM","notes":""},
+        {"id":"2131","name":"Dharmaraj khod","phone":"9595817008","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"08:30 AM","notes":""},
+        {"id":"3070","name":"Pranav thorat","phone":"9657180072","sessionStart":"2026-07-07","gymPay":1500,"gymExpiry":"","ptStatus":"Paid","ptPay":5000,"ptExpiry":"2026-08-06","ptLeft":0,"timing":"06:00 AM","notes":""},
+        {"id":"3065","name":"Manav dahibhate","phone":"7887555281","sessionStart":"2026-07-06","gymPay":2000,"gymExpiry":"","ptStatus":"Paid","ptPay":5000,"ptExpiry":"2026-08-05","ptLeft":0,"timing":"08:30 PM","notes":""},
+        {"id":"N59","name":"Vishwajeet Pawar","phone":"9404767676","sessionStart":"2026-07-06","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"2026-08-05","ptLeft":0,"timing":"05:00 AM","notes":""},
+        {"id":"N60","name":"Rushi garkal","phone":"8183979899","sessionStart":"2026-07-07","gymPay":8000,"gymExpiry":"","ptStatus":"Paid","ptPay":15000,"ptExpiry":"2026-08-06","ptLeft":0,"timing":"05:00 AM","notes":""},
+        {"id":"3088","name":"Vishal Mahadik","phone":"7218515020","sessionStart":"2026-07-13","gymPay":8000,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"2026-08-12","ptLeft":0,"timing":"06:00 PM","notes":""},
+        {"id":"3059","name":"Amit Hunda","phone":"8149499342","sessionStart":"2026-07-15","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"2026-08-14","ptLeft":0,"timing":"06:00 AM","notes":""},
+        {"id":"1","name":"Omkar Raut","phone":"8149913788","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"08:30 PM","notes":""},
+        {"id":"N64","name":"Kartik dongar","phone":"8856884522","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"07:00 AM","notes":""},
+        {"id":"3","name":"Akash Jain","phone":"8180098094","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"06:00 AM","notes":""},
+        {"id":"2470","name":"Sager khode","phone":"9503205805","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"06:00 AM","notes":""},
+        {"id":"3261","name":"Dhanywad ware","phone":"7020521369","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"06:00 AM","notes":""},
+        {"id":"3293","name":"Shyam giri","phone":"7276950017","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"08:00 PM","notes":""},
+        {"id":"3183","name":"Siddhang manspdar","phone":"9577733377","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"08:00 AM","notes":""},
+        {"id":"1523","name":"Preeti tidke","phone":"9175099716","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"07:00 AM","notes":""},
+        {"id":"3273","name":"Jayshree munde","phone":"77769931061","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"07:00 AM","notes":""},
+        {"id":"2667","name":"Kadambari porwal","phone":"9822787949","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"08:30 AM","notes":""},
+        {"id":"100","name":"Vijay pawer","phone":"","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"","notes":""},
+        {"id":"200","name":"Warekar","phone":"","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"09:00 PM","notes":""},
+        {"id":"75","name":"Kiran bedre","phone":"","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"09:00 PM","notes":""},
+        {"id":"5","name":"Rupesh ghewere","phone":"","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"","notes":""},
+        {"id":"4","name":"Balram patel","phone":"","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"04:00 PM","notes":""},
+        {"id":"478","name":"pratham khivansara","phone":"","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"","notes":""},
+        {"id":"1867","name":"Samarth Dahiwal","phone":"9130805040","sessionStart":"","gymPay":0,"gymExpiry":"","ptStatus":"None","ptPay":0,"ptExpiry":"","ptLeft":0,"timing":"05:00 AM","notes":""}
+      ];
+
+      const SEED_DEC10_ENTRIES = [
+        {"clientId":"2568","workout":"Chest","status":"completed"},
+        {"clientId":"2131","workout":"Cardio","status":"completed"},
+        {"clientId":"87","workout":"","status":"absent"},
+        {"clientId":"3059","workout":"","status":"absent"},
+        {"clientId":"4","workout":"Chest","status":"completed"},
+        {"clientId":"478","workout":"","status":"absent"},
+        {"clientId":"1499","workout":"Chest triceps","status":"completed"},
+        {"clientId":"1498","workout":"Cardio","status":"completed"},
+        {"clientId":"2644","workout":"Biceps triceps","status":"completed"},
+        {"clientId":"2470","workout":"Biceps triceps","status":"completed"},
+        {"clientId":"3261","workout":"Legs","status":"completed"},
+        {"clientId":"75","workout":"","status":"absent"},
+        {"clientId":"2035","workout":"","status":"absent"},
+        {"clientId":"100","workout":"","status":"absent"},
+        {"clientId":"200","workout":"Legs","status":"completed"},
+        {"clientId":"2594","workout":"Triceps","status":"completed"},
+        {"clientId":"5","workout":"","status":"absent"},
+        {"clientId":"1867","workout":"","status":"in_progress"}
+      ];
+
+      const PPL_SPLIT = [
+        { key: 'PUSH 1', label: 'PUSH 1', exercises: ['Flat Bench Press', 'Dumbbell Shoulder Press', 'Incline DB Press', 'DB Lateral Raise', 'Tricep Pushdown', 'Overhead Tricep Extension', '[Optional Exercise 1]', '[Optional Exercise 2]'] },
+        { key: 'PULL 1', label: 'PULL 1', exercises: ['Lat Pulldown', 'Seated Cable Rowing', 'Close Grip Pulldown', 'Bent-Over Bar Rowing', 'Rack Pull / Hyper Extension / Deadlift', 'EZ Bar Curls', 'Preacher Curls', '[Optional Exercise 1]'] },
+        { key: 'LEGS 1', label: 'LEGS 1', exercises: ['Barbell / Dumbbell Squats', 'Leg Extensions', 'Leg Press', 'Lunges', 'Sumo Squats', 'Standing Calf Raise', '[Optional Exercise 1]', '[Optional Exercise 2]'] },
+        { key: 'PUSH 2', label: 'PUSH 2', exercises: ['Incline Barbell Press', 'Barbell Shoulder Press', 'Cable Cross (High to Low)', 'Cable Lateral Raise', 'Skull Crusher', 'Rope Pushdown', '[Optional Exercise 1]', '[Optional Exercise 2]'] },
+        { key: 'PULL 2', label: 'PULL 2', exercises: ['Face Pulls', 'DB / Barbell Shrugs', 'Lat Pulldown', 'One Arm DB Rowing', 'Upright Rows', 'Incline DB Curls', 'DB Hammer Curls', '[Optional Exercise 1]'] },
+        { key: 'LEGS 2', label: 'LEGS 2', exercises: ['Barbell / DB Squats', 'Romanian Deadlifts', 'Leg Curls', 'Sumo Squats', 'Bulgarian Split Squats', 'Seated Calf Raise', '[Optional Exercise 1]', '[Optional Exercise 2]'] }
+      ];
+
+      const FOOD_DB = [
+        {id:101,name:'Rolled Oats',cat:'Grains',diet:'Veg',serving:'1 Bowl',baseG:50,kcal:190,p:6.5,c:32,f:3.5,fib:5,price100:18},
+        {id:102,name:'Whole Wheat Roti',cat:'Grains',diet:'Veg',serving:'2 Roti',baseG:60,kcal:160,p:5,c:30,f:1.5,fib:4,price100:6},
+        {id:103,name:'Rajma Curry (Cooked)',cat:'Legumes',diet:'Veg',serving:'1 Bowl',baseG:150,kcal:200,p:9,c:28,f:5,fib:6,price100:15},
+        {id:104,name:'Chana Masala',cat:'Legumes',diet:'Veg',serving:'1 Bowl',baseG:150,kcal:240,p:9,c:35,f:6,fib:7,price100:14},
+        {id:105,name:'Whey Protein Powder',cat:'Supplements',diet:'Veg',serving:'1 Scoop',baseG:25,kcal:120,p:24,c:2,f:1.5,fib:0,price100:120},
+        {id:106,name:'Moong Dal (Cooked)',cat:'Legumes',diet:'Veg',serving:'1 Bowl',baseG:150,kcal:180,p:10,c:28,f:2,fib:5,price100:12},
+        {id:107,name:'Paneer (Low Fat / Raw)',cat:'Dairy',diet:'Veg',serving:'100g',baseG:100,kcal:180,p:18,c:3,f:10,fib:0,price100:45},
+        {id:108,name:'Soya Chunks (Boiled)',cat:'Vegan',diet:'Veg',serving:'100g',baseG:100,kcal:170,p:26,c:16,f:0.5,fib:12,price100:15},
+        {id:109,name:'Brown Rice (Cooked)',cat:'Grains',diet:'Veg',serving:'1 Cup',baseG:150,kcal:195,p:4.5,c:41,f:1.6,fib:2.5,price100:10},
+        {id:110,name:'Almonds & Walnuts',cat:'Nuts',diet:'Veg',serving:'1 Handful',baseG:30,kcal:185,p:6,c:6,f:16,fib:3.5,price100:100},
+        {id:111,name:'Tofu (Soya Cottage Cheese)',cat:'Vegan',diet:'Veg',serving:'100g',baseG:100,kcal:120,p:12,c:2.5,f:7,fib:1,price100:30},
+        {id:112,name:'Greek Yogurt / Curd',cat:'Dairy',diet:'Veg',serving:'1 Bowl',baseG:150,kcal:100,p:10,c:6,f:3,fib:0,price100:20},
+        {id:113,name:'Mixed Vegetables (Sauteed)',cat:'Vegetables',diet:'Veg',serving:'1 Bowl',baseG:150,kcal:80,p:3,c:12,f:2,fib:4,price100:12},
+        {id:114,name:'Banana',cat:'Fruits',diet:'Veg',serving:'1 Medium',baseG:100,kcal:90,p:1.1,c:23,f:0.3,fib:2.6,price100:6},
+        {id:115,name:'Roasted Chana (Gram)',cat:'Snacks',diet:'Veg',serving:'30g',baseG:30,kcal:110,p:7,c:17,f:2,fib:3.5,price100:12},
+        {id:116,name:'Sprouted Moong',cat:'Legumes',diet:'Veg',serving:'1 Bowl',baseG:100,kcal:100,p:8,c:15,f:0.8,fib:4,price100:10},
+        {id:117,name:'Buttermilk (Chaas)',cat:'Dairy',diet:'Veg',serving:'1 Glass',baseG:250,kcal:45,p:2,c:5,f:1.5,fib:0,price100:6},
+        {id:118,name:'Peanut Butter',cat:'Nuts',diet:'Veg',serving:'1 Tbsp',baseG:16,kcal:95,p:4,c:3,f:8,fib:1,price100:35},
+        {id:201,name:'Chicken Breast (Boneless, Raw)',cat:'Poultry',diet:'Non-Veg',serving:'100g',baseG:100,kcal:120,p:26,c:0,f:1.5,fib:0,price100:32},
+        {id:202,name:'Chicken Breast (Grilled/Cooked)',cat:'Poultry',diet:'Non-Veg',serving:'150g',baseG:150,kcal:240,p:46,c:0,f:5,fib:0,price100:40},
+        {id:203,name:'Whole Egg (Boiled)',cat:'Poultry',diet:'Non-Veg',serving:'1 Large',baseG:50,kcal:70,p:6,c:0.5,f:5,fib:0,price100:14},
+        {id:204,name:'Egg White',cat:'Poultry',diet:'Non-Veg',serving:'1 Egg White',baseG:33,kcal:17,p:3.6,c:0.2,f:0.1,fib:0,price100:15},
+        {id:205,name:'White Fish Fillet (Rohu/Basa)',cat:'Seafood',diet:'Non-Veg',serving:'100g',baseG:100,kcal:95,p:19,c:0,f:2,fib:0,price100:35},
+        {id:206,name:'Tandoori Chicken Breast',cat:'Poultry',diet:'Non-Veg',serving:'1 Portion',baseG:130,kcal:160,p:34,c:1,f:2.5,fib:0,price100:45},
+        {id:207,name:'Homestyle Chicken Curry',cat:'Poultry',diet:'Non-Veg',serving:'1 Portion',baseG:130,kcal:180,p:32,c:3,f:5,fib:0.5,price100:38}
+      ];
+
+      const SEED_DIET_ITEMS = [
+        {meal:'Meal 1 - Breakfast',foodId:101,grams:60},
+        {meal:'Meal 1 - Breakfast',foodId:105,grams:30},
+        {meal:'Meal 2 - Mid Morning',foodId:112,grams:150},
+        {meal:'Meal 2 - Mid Morning',foodId:110,grams:25},
+        {meal:'Meal 3 - Lunch',foodId:102,grams:90},
+        {meal:'Meal 3 - Lunch',foodId:103,grams:150},
+        {meal:'Meal 3 - Lunch',foodId:113,grams:100},
+        {meal:'Meal 4 - Evening Snack',foodId:203,grams:100},
+        {meal:'Meal 5 - Dinner',foodId:201,grams:250},
+        {meal:'Meal 5 - Dinner',foodId:109,grams:300},
+        {meal:'Post Dinner / Extra',foodId:107,grams:300}
+      ];
+
+      const QUICK_WORKOUTS = ['Chest', 'Back', 'Legs', 'Shoulder', 'Chest triceps', 'Back biceps', 'Biceps triceps', 'Triceps', 'Cardio', 'Full Body', 'Core / Abs'];
+
+      const ALL_EXERCISES = Array.from(new Set(PPL_SPLIT.flatMap(d => d.exercises.filter(e => !e.startsWith('['))).concat(['Push-Ups', 'Pull-Ups', 'Treadmill Walk / Jog', 'Cycling', 'Plank', 'Cable Chest Fly'])));
+
+      // ---- I18N ----
+      const I18N = {
+        mr: {
+          appTitle: 'RG FITNESS — ट्रेनर हब',
+          appSubtitle: 'Rushi Garkal · Dream Fitness · तारखेवाईज वर्कआउट, क्लायंट व डाएट',
+          backup: 'बॅकअप',
+          idSearch: 'ID शोधा',
+          switchLang: 'EN',
+          tabDaily: 'रोजची नोंद',
+          tabHistory: 'तारखेवाईज इतिहास',
+          tabClients: 'क्लायंट्स व PT',
+          tabPpl: 'PPL ट्रॅकर',
+          tabDiet: 'डाएट व बजेट',
+          today: 'आज',
+          present: 'उपस्थित',
+          absent: 'गैरहजर',
+          pending: 'नोंद बाकी',
+          total: 'एकूण नोंदी',
+          quickAddTitle: 'रोजची वर्कआउट नोंद (ID ने जलद जोडा)',
+          clientIdOrName: 'Client ID किंवा नाव टाका...',
+          workoutLabel: 'वर्कआउट / बॉडी पार्ट (किंवा A = गैरहजर)',
+          addPresent: '+ उपस्थित नोंदवा',
+          markAbsent: 'गैरहजर (A)',
+          detailedSets: 'सविस्तर सेट्स',
+          waPreview: 'WhatsApp डेली रिपोर्ट (ऑटो तयार)',
+          copyWa: 'WhatsApp रिपोर्ट कॉपी करा',
+          waCopied: 'WhatsApp रिपोर्ट कॉपी झाला!',
+          emptyDate: 'या तारखेला अजून कोणतीही नोंद नाही.',
+          excelSampleJump: '10 डिसें 2026 (Excel नोंदी)',
+          decrementPt: 'PT सेशन -1 करा',
+          edit: 'संपादित',
+          delete: 'हटवा',
+          save: 'जतन करा',
+          cancel: 'रद्द करा',
+          close: 'बंद करा',
+          notes: 'टीप',
+          date: 'तारीख',
+          client: 'क्लायंट',
+          timing: 'वेळ / बॅच',
+          workout: 'वर्कआउट',
+          status: 'स्थिती',
+          completed: 'पूर्ण',
+          inProgress: 'बाकी',
+          calendarView: 'कॅलेंडर',
+          listView: 'यादी दृश्य',
+          allClients: 'सर्व क्लायंट्स',
+          allStatuses: 'सर्व स्थिती',
+          searchPlaceholder: 'ID, नाव, वर्कआउट किंवा एक्सरसाइज शोधा...',
+          exportCsv: 'CSV एक्स्पोर्ट',
+          print: 'प्रिंट',
+          totalRecords: 'एकूण नोंदी',
+          totalClients: 'एकूण क्लायंट्स',
+          paidPtClients: 'PT क्लायंट्स',
+          totalPtAmt: 'एकूण PT रक्कम',
+          trainerIncentive: 'तुमचे इन्सेंटिव्ह (50%)',
+          addClient: '+ नवीन क्लायंट',
+          cardsView: 'कार्ड्स',
+          tableView: 'टेबल',
+          gymPay: 'Gym Pay',
+          gymExpiry: 'Gym समाप्ती',
+          ptStatus: 'PT स्थिती',
+          ptPay: 'PT Pay',
+          ptExpiry: 'PT समाप्ती',
+          ptLeft: 'PT बाकी',
+          sessionStart: 'सुरू तारीख',
+          mobile: 'मोबाईल नंबर',
+          incentive: 'इन्सेंटिव्ह',
+          daysShort: ['रवि', 'सोम', 'मंगळ', 'बुध', 'गुरु', 'शुक्र', 'शनि'],
+          daysFull: ['रविवार', 'सोमवार', 'मंगळवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'],
+          months: ['जानेवारी', 'फेब्रुवारी', 'मार्च', 'एप्रिल', 'मे', 'जून', 'जुलै', 'ऑगस्ट', 'सप्टेंबर', 'ऑक्टोबर', 'नोव्हेंबर', 'डिसेंबर'],
+          pplTitle: 'PPL 6-दिवसांचा प्रोग्रेसिव्ह ओव्हरलोड ट्रॅकर',
+          saveToDateLog: 'तारखेवाईज लॉगमध्ये जतन करा',
+          maxWt: 'कमाल (kg)',
+          totalVol: 'व्हॉल्यूम (kg)',
+          nextTarget: 'पुढचे टार्गेट',
+          measurements: 'बॉडी मेझरमेंट्स लॉग',
+          addMeasurement: '+ माप नोंदवा',
+          dietTitle: 'इंडियन डाएट, मॅक्रो व बजेट प्लॅनर',
+          weightKg: 'वजन (kg)',
+          goal: 'ध्येय',
+          goalF: 'F — Fat Loss (-200 kcal)',
+          goalM: 'M — Maintenance (0 kcal)',
+          goalG: 'G — Gain (+200 kcal)',
+          targetKcal: 'लक्ष्य कॅलरीज',
+          actual: 'प्रत्यक्ष',
+          variance: 'फरक',
+          addFood: '+ पदार्थ जोडा',
+          dailyCost: 'रोजचा खर्च',
+          monthlyCost: 'महिना खर्च (30 दिवस)',
+          backupTitle: 'डेटा बॅकअप व एक्स्पोर्ट',
+          backupDesc: 'सर्व डेटा तुमच्या ब्राउझरमध्ये सुरक्षित सेव्ह राहतो. नियमित JSON बॅकअप घ्या.',
+          downloadJson: 'बॅकअप डाउनलोड (JSON)',
+          restoreJson: 'बॅकअप रिस्टोर (JSON)',
+          exportLogsCsv: 'तारखेवाईज वर्कआउट CSV',
+          exportClientsCsv: 'क्लायंट व PT यादी CSV',
+          reloadExcel: 'मूळ Excel डेटा पुन्हा लोड करा',
+          clearAll: 'सर्व डेटा पुसा',
+          savedToast: 'जतन केले!',
+          deletedToast: 'नोंद हटवली.',
+          exportedToast: 'फाईल डाउनलोड झाली!',
+          importedToast: 'बॅकअप रिस्टोर झाला!',
+          invalidClient: 'कृपया योग्य Client ID किंवा नाव निवडा.',
+          quickSearchTitle: 'क्विक प्रोफाईल सर्च (Client ID)'
+        },
+        en: {
+          appTitle: 'RG FITNESS — Trainer Hub',
+          appSubtitle: 'Rushi Garkal · Dream Fitness · Date-wise Logs, Clients & Diet',
+          backup: 'Backup',
+          idSearch: 'Find ID',
+          switchLang: 'मराठी',
+          tabDaily: 'Daily Report',
+          tabHistory: 'Date History',
+          tabClients: 'Clients & PT',
+          tabPpl: 'PPL Tracker',
+          tabDiet: 'Diet & Budget',
+          today: 'Today',
+          present: 'Present',
+          absent: 'Absent',
+          pending: 'Pending',
+          total: 'Total',
+          quickAddTitle: 'Quick Daily Workout Entry (by Client ID)',
+          clientIdOrName: 'Type Client ID or name...',
+          workoutLabel: 'Workout / Body Part (or A = Absent)',
+          addPresent: '+ Log Present',
+          markAbsent: 'Absent (A)',
+          detailedSets: 'Detailed Sets',
+          waPreview: 'WhatsApp Daily Report (Auto)',
+          copyWa: 'Copy WhatsApp Report',
+          waCopied: 'WhatsApp report copied!',
+          emptyDate: 'No entries logged for this date yet.',
+          excelSampleJump: '10 Dec 2026 (Excel entries)',
+          decrementPt: 'Deduct 1 PT session',
+          edit: 'Edit',
+          delete: 'Delete',
+          save: 'Save',
+          cancel: 'Cancel',
+          close: 'Close',
+          notes: 'Notes',
+          date: 'Date',
+          client: 'Client',
+          timing: 'Timing / Batch',
+          workout: 'Workout',
+          status: 'Status',
+          completed: 'Completed',
+          inProgress: 'Pending',
+          calendarView: 'Calendar',
+          listView: 'List View',
+          allClients: 'All Clients',
+          allStatuses: 'All Statuses',
+          searchPlaceholder: 'Search ID, name, workout, or exercise...',
+          exportCsv: 'Export CSV',
+          print: 'Print',
+          totalRecords: 'Total Records',
+          totalClients: 'Total Clients',
+          paidPtClients: 'PT Clients',
+          totalPtAmt: 'Total PT Amt',
+          trainerIncentive: 'Your Incentive (50%)',
+          addClient: '+ New Client',
+          cardsView: 'Cards',
+          tableView: 'Table',
+          gymPay: 'Gym Pay',
+          gymExpiry: 'Gym Expiry',
+          ptStatus: 'PT Status',
+          ptPay: 'PT Pay',
+          ptExpiry: 'PT Expiry',
+          ptLeft: 'PT Left',
+          sessionStart: 'Start Date',
+          mobile: 'Mobile No',
+          incentive: 'Incentive',
+          daysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+          daysFull: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+          months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+          pplTitle: 'PPL 6-Day Progressive Overload Tracker',
+          saveToDateLog: 'Save to Date-wise Log',
+          maxWt: 'Max (kg)',
+          totalVol: 'Volume (kg)',
+          nextTarget: 'Target (+2.5)',
+          measurements: 'Body Measurements Log',
+          addMeasurement: '+ Log Measurement',
+          dietTitle: 'Indian Diet, Macro & Budget Planner',
+          weightKg: 'Weight (kg)',
+          goal: 'Goal',
+          goalF: 'F — Fat Loss (-200 kcal)',
+          goalM: 'M — Maintenance (0 kcal)',
+          goalG: 'G — Gain (+200 kcal)',
+          targetKcal: 'Target kcal',
+          actual: 'Actual',
+          variance: 'Variance',
+          addFood: '+ Add Food Item',
+          dailyCost: 'Daily Cost',
+          monthlyCost: 'Monthly Cost (30d)',
+          backupTitle: 'Data Backup & Export',
+          backupDesc: 'All data stays saved in this browser. Export regular JSON backups.',
+          downloadJson: 'Download Backup (JSON)',
+          restoreJson: 'Restore Backup (JSON)',
+          exportLogsCsv: 'Export Workout Logs (CSV)',
+          exportClientsCsv: 'Export Clients & PT (CSV)',
+          reloadExcel: 'Reload Original Excel Data',
+          clearAll: 'Clear All Data',
+          savedToast: 'Saved!',
+          deletedToast: 'Deleted.',
+          exportedToast: 'File downloaded!',
+          importedToast: 'Backup restored!',
+          invalidClient: 'Please select a valid Client ID or name.',
+          quickSearchTitle: 'Quick Profile Search (Client ID)'
+        }
+      };
+
+      // ---- HELPERS ----
+      function toISO(dt) {
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+      function todayISO() { return toISO(new Date()); }
+      function addDaysISO(iso, delta) {
+        if (!iso) return '';
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + delta);
+        return toISO(dt);
+      }
+      function formatShortDate(iso) {
+        if (!iso) return '—';
+        const [y, m, d] = iso.split('-').map(Number);
+        const monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${String(d).padStart(2, '0')} ${monthsShort[m - 1]} ${y}`;
+      }
+      function formatFullDate(iso) {
+        if (!iso) return '';
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const dict = t();
+        return `${dict.daysFull[dt.getDay()]}, ${d} ${dict.months[m - 1]} ${y}`;
+      }
+      function uid(p) { return `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`; }
+      function esc(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function clone(o) { return JSON.parse(JSON.stringify(o)); }
+      function fmtInr(n) {
+        const num = Number(n) || 0;
+        return '₹' + num.toLocaleString('en-IN');
+      }
+      function initials(name) {
+        const parts = String(name || '?').trim().split(/\s+/);
+        return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : String(name || '?').slice(0, 2).toUpperCase();
+      }
+      function findClientByQuery(q) {
+        const s = String(q || '').trim().toLowerCase();
+        if (!s) return null;
+        // exact ID match first
+        let m = data.clients.find(c => c.id.toLowerCase() === s);
+        if (m) return m;
+        // "2568 - Amol jadhav" format
+        const idPrefix = s.split(/\s+[-–]\s+/)[0].trim();
+        m = data.clients.find(c => c.id.toLowerCase() === idPrefix);
+        if (m) return m;
+        // name match
+        m = data.clients.find(c => c.name.toLowerCase() === s);
+        if (m) return m;
+        return data.clients.find(c => c.name.toLowerCase().includes(s) || c.id.toLowerCase().includes(s)) || null;
+      }
+      function clientById(id) {
+        return data.clients.find(c => c.id === String(id)) || null;
+      }
+      function timeSortKey(tStr) {
+        const m = String(tStr || '').match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+        if (!m) return 9999;
+        let h = Number(m[1]) % 12;
+        if (m[3].toUpperCase() === 'PM') h += 12;
+        return h * 60 + Number(m[2]);
+      }
+
+      // ---- BUILD DEFAULT STATE FROM EXCEL ----
+      function buildSeedState() {
+        const logs = SEED_DEC10_ENTRIES.map((e, idx) => ({
+          id: `xl_1210_${idx + 1}`,
+          date: '2026-12-10',
+          clientId: e.clientId,
+          workout: e.workout,
+          status: e.status,
+          exercises: [],
+          notes: ''
+        }));
+        return {
+          lang: 'mr',
+          clients: clone(SEED_CLIENTS),
+          logs,
+          measurements: {}, // clientId -> [{date, weight, chest, arms, waist, thighs}]
+          diet: {
+            clientName: 'Rushi garkal',
+            weight: 60,
+            goal: 'G',
+            items: clone(SEED_DIET_ITEMS)
+          },
+          pplDraft: {
+            clientId: '2568',
+            splitKey: 'PUSH 1',
+            rows: PPL_SPLIT[0].exercises.map(name => ({ name, s1w: '', s1r: '', s2w: '', s2r: '', s3w: '', s3r: '', s4w: '', s4r: '' }))
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && Array.isArray(p.clients) && Array.isArray(p.logs)) {
+              return {
+                lang: p.lang === 'en' ? 'en' : 'mr',
+                clients: p.clients,
+                logs: p.logs,
+                measurements: p.measurements || {},
+                diet: p.diet || { clientName: 'Rushi garkal', weight: 60, goal: 'G', items: clone(SEED_DIET_ITEMS) },
+                pplDraft: p.pplDraft || buildSeedState().pplDraft
+              };
+            }
+          }
+        } catch (e) {
+          storageAvailable = false;
+        }
+        return buildSeedState();
+      }
+
+      function saveState() {
+        if (!storageAvailable) return;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+          storageAvailable = false;
+          renderStorageWarning();
+        }
+      }
+
+      let data = loadState();
+      const ui = {
+        tab: 'daily', // daily | history | clients | ppl | diet
+        selectedDate: '2026-12-10', // starts on real Excel report date so trainer sees their live data immediately!
+        calendarMonth: '2026-12',
+        historyView: 'calendar',
+        historyClient: 'all',
+        historyStatus: 'all',
+        historySearch: '',
+        clientSearch: '',
+        clientFilter: 'all', // all | pt_paid | pt_pending | gym_free
+        clientView: 'cards', // cards | table
+        clientSort: 'timing', // timing | name | id | pt_pay
+        expandedLogIds: {}
+      };
+      // If today has logs or user jumps to today, works dynamically too!
+      if (data.logs.some(l => l.date === todayISO())) {
+        ui.selectedDate = todayISO();
+        ui.calendarMonth = todayISO().slice(0, 7);
+      }
+
+      function t() { return I18N[data.lang] || I18N.mr; }
+
+      function renderStorageWarning() {
+        const el = document.getElementById('storage-warning');
+        if (!storageAvailable) {
+          document.getElementById('storage-warning-text').textContent = data.lang === 'mr'
+            ? 'ब्राउझर स्टोरेज बंद आहे; बदल फक्त या सेशनपुरते राहतील. कृपया JSON बॅकअप डाउनलोड करा.'
+            : 'Browser storage unavailable; changes apply to this session only. Export a JSON backup.';
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      }
+
+      function showToast(msg, type = 'success') {
+        const root = document.getElementById('toast-root');
+        const el = document.createElement('div');
+        const cls = type === 'error' ? 'badge-error' : type === 'warning' ? 'badge-warning' : 'badge-success';
+        el.className = `pointer-events-auto surface-card ${cls} rounded-lg px-3.5 py-2 text-xs font-medium shadow-lg transition-all`;
+        el.textContent = msg;
+        root.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2500);
+      }
+
+      function populateDatalists() {
+        document.getElementById('client-id-datalist').innerHTML = data.clients
+          .map(c => `<option value="${esc(c.id)} - ${esc(c.name)}">${esc(c.timing || '')}</option>`).join('');
+        document.getElementById('exercise-datalist').innerHTML = ALL_EXERCISES
+          .map(n => `<option value="${esc(n)}"></option>`).join('');
+      }
+
+      // ---- WHATSAPP REPORT BUILDER ----
+      function buildWhatsAppText(dateIso) {
+        const entries = data.logs.filter(l => l.date === dateIso);
+        const header = `🏋️ RG FITNESS (${formatShortDate(dateIso)}):`;
+        if (!entries.length) return `${header}\nNo entries logged.`;
+        const lines = entries.map((e, i) => {
+          const cl = clientById(e.clientId);
+          const nm = cl ? cl.name : e.clientId;
+          const tm = cl?.timing ? ` (${cl.timing})` : '';
+          const wt = e.status === 'absent' ? 'ABSENT ❌' : (e.workout || (e.status === 'in_progress' ? 'Pending' : 'Done'));
+          return `${i + 1}. ${nm}${tm} - ${wt}`;
+        });
+        return `${header}\n${lines.join('\n')}`;
+      }
+
+      async function copyText(text, okMsg) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          showToast(okMsg);
+        } catch (e) {
+          showToast('Copy failed', 'error');
+        }
+      }
+
+      function statusBadge(status) {
+        const dict = t();
+        if (status === 'completed') return `<span class="badge-success px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap">${esc(dict.completed)}</span>`;
+        if (status === 'absent') return `<span class="badge-error px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap">${esc(dict.absent)} ❌</span>`;
+        return `<span class="badge-warning px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap">${esc(dict.inProgress)}</span>`;
+      }
+
+      // ---- HEADER & TABS ----
+      function renderHeader() {
+        const dict = t();
+        document.documentElement.lang = data.lang;
+        document.getElementById('app-title').textContent = dict.appTitle;
+        document.getElementById('app-subtitle').textContent = dict.appSubtitle;
+        document.getElementById('lbl-backup').textContent = dict.backup;
+        document.getElementById('lbl-id-search').textContent = dict.idSearch;
+        document.getElementById('btn-lang-toggle').textContent = dict.switchLang;
+
+        const tabs = [
+          { id: 'daily', label: dict.tabDaily, icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>` },
+          { id: 'history', label: dict.tabHistory, icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>` },
+          { id: 'clients', label: `${dict.tabClients} (${data.clients.length})`, icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>` },
+          { id: 'ppl', label: dict.tabPpl, icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>` },
+          { id: 'diet', label: dict.tabDiet, icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>` }
+        ];
+        const nav = document.getElementById('tab-nav');
+        nav.innerHTML = tabs.map(tb => `
+          <button type="button" data-tab="${tb.id}" class="flex items-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm whitespace-nowrap transition cursor-pointer ${ui.tab === tb.id ? 'tab-active' : 'tab-inactive'}">
+            ${tb.icon}<span>${esc(tb.label)}</span>
+          </button>
+        `).join('');
+        nav.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { ui.tab = b.dataset.tab; renderAll(); }));
+      }
+
+      // ---- TAB 1: DAILY REPORT GENERATOR (DATE-WISE SAVED!) ----
+      function renderDailyView(main) {
+        const dict = t();
+        const date = ui.selectedDate;
+        const dayLogs = data.logs.filter(l => l.date === date);
+        const presentCount = dayLogs.filter(l => l.status === 'completed').length;
+        const absentCount = dayLogs.filter(l => l.status === 'absent').length;
+        const pendingCount = dayLogs.filter(l => l.status === 'in_progress').length;
+        const waText = buildWhatsAppText(date);
+        const dec10Count = data.logs.filter(l => l.date === '2026-12-10').length;
+
+        main.innerHTML = `
+          <div class="space-y-4">
+            <!-- Date Control Bar -->
+            <div class="surface-card rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="d-prev" type="button" class="btn-secondary p-2 rounded-lg cursor-pointer" aria-label="Previous day">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <input id="d-picker" type="date" value="${esc(date)}" class="input-field !w-auto tabular font-semibold" />
+                <button id="d-next" type="button" class="btn-secondary p-2 rounded-lg cursor-pointer" aria-label="Next day">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+                <button id="d-today" type="button" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">${esc(dict.today)}</button>
+                ${date !== '2026-12-10' && dec10Count ? `<button id="d-dec10" type="button" class="chip-btn">${esc(dict.excelSampleJump)}</button>` : ''}
+              </div>
+              <div class="flex items-center gap-2 ml-auto no-print">
+                <span class="text-xs font-semibold hidden lg:inline">${esc(formatFullDate(date))}</span>
+                <button id="d-print" type="button" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">${esc(dict.print)}</button>
+                <button id="d-copy-wa-top" type="button" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">${esc(dict.copyWa)}</button>
+              </div>
+            </div>
+
+            <!-- KPIs -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="surface-card rounded-xl p-3">
+                <div class="text-xs text-[var(--muted-foreground)]">${esc(dict.present)}</div>
+                <div class="text-2xl font-bold tabular mt-0.5" style="color:var(--success)">${presentCount}</div>
+              </div>
+              <div class="surface-card rounded-xl p-3">
+                <div class="text-xs text-[var(--muted-foreground)]">${esc(dict.absent)}</div>
+                <div class="text-2xl font-bold tabular mt-0.5" style="color:var(--error)">${absentCount}</div>
+              </div>
+              <div class="surface-card rounded-xl p-3">
+                <div class="text-xs text-[var(--muted-foreground)]">${esc(dict.pending)}</div>
+                <div class="text-2xl font-bold tabular mt-0.5" style="color:var(--warning)">${pendingCount}</div>
+              </div>
+              <div class="surface-card rounded-xl p-3">
+                <div class="text-xs text-[var(--muted-foreground)]">${esc(dict.total)}</div>
+                <div class="text-2xl font-bold tabular mt-0.5">${dayLogs.length}</div>
+              </div>
+            </div>
+
+            <!-- Quick Entry Bar (Matches RG FITNESS MOBILE Speed!) -->
+            <section class="surface-card rounded-xl p-3.5 sm:p-4 space-y-3 no-print">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm font-bold">${esc(dict.quickAddTitle)}</h2>
+                <button id="q-open-detailed" type="button" class="text-xs font-medium cursor-pointer" style="color:var(--link)">+ ${esc(dict.detailedSets)}</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                <div class="sm:col-span-4">
+                  <label class="block text-xs text-[var(--muted-foreground)] mb-1">Client ID / Name</label>
+                  <input id="q-client" type="text" list="client-id-datalist" class="input-field" placeholder="${esc(dict.clientIdOrName)}" autocomplete="off" />
+                </div>
+                <div class="sm:col-span-4">
+                  <label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.workoutLabel)}</label>
+                  <input id="q-workout" type="text" class="input-field" placeholder="Chest, Cardio, Legs, Back..." />
+                </div>
+                <div class="sm:col-span-4 flex items-center gap-2">
+                  <button id="q-add-present" type="button" class="btn-primary flex-1 py-2 px-3 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap">${esc(dict.addPresent)}</button>
+                  <button id="q-add-absent" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap badge-error">${esc(dict.markAbsent)}</button>
+                </div>
+              </div>
+              <div id="q-client-preview" class="hidden text-xs surface-subtle rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2"></div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${QUICK_WORKOUTS.map(w => `<button type="button" class="chip-btn" data-qchip="${esc(w)}">${esc(w)}</button>`).join('')}
+              </div>
+            </section>
+
+            <!-- Main 2-column grid: Entries Table + WhatsApp Copy Box -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <section class="lg:col-span-8 surface-card rounded-xl overflow-hidden">
+                <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2">
+                  <h2 class="text-sm font-bold">${esc(formatFullDate(date))}</h2>
+                  <span class="badge-neutral px-2 py-0.5 rounded-full text-xs tabular">${dayLogs.length}</span>
+                </div>
+                ${dayLogs.length ? `
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-xs sm:text-sm">
+                      <thead class="surface-subtle text-[var(--muted-foreground)] text-xs text-left">
+                        <tr>
+                          <th class="py-2 pl-3 pr-2">#</th>
+                          <th class="py-2 px-2">ID</th>
+                          <th class="py-2 px-2">${esc(dict.client)}</th>
+                          <th class="py-2 px-2 hidden sm:table-cell">${esc(dict.timing)}</th>
+                          <th class="py-2 px-2">${esc(dict.workout)}</th>
+                          <th class="py-2 px-2">${esc(dict.status)}</th>
+                          <th class="py-2 pl-2 pr-3 text-right no-print"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${dayLogs.map((l, i) => {
+                          const cl = clientById(l.clientId);
+                          const hasEx = l.exercises && l.exercises.length > 0;
+                          const isExp = !!ui.expandedLogIds[l.id];
+                          return `
+                            <tr class="border-t border-[var(--card-border)] hover:bg-[var(--content)] transition">
+                              <td class="py-2.5 pl-3 pr-2 tabular text-[var(--muted-foreground)] text-xs">${i + 1}</td>
+                              <td class="py-2.5 px-2 tabular text-xs font-mono">${esc(l.clientId)}</td>
+                              <td class="py-2.5 px-2">
+                                <button type="button" data-open-client="${esc(l.clientId)}" class="font-semibold hover:underline cursor-pointer text-left">${esc(cl ? cl.name : l.clientId)}</button>
+                                <div class="text-xs text-[var(--muted-foreground)] sm:hidden">${esc(cl?.timing || '')}</div>
+                              </td>
+                              <td class="py-2.5 px-2 text-xs text-[var(--muted-foreground)] tabular hidden sm:table-cell whitespace-nowrap">${esc(cl?.timing || '—')}</td>
+                              <td class="py-2.5 px-2 text-xs sm:text-sm font-medium">
+                                ${l.status === 'absent' ? `<span style="color:var(--error)">—</span>` : esc(l.workout || '—')}
+                                ${hasEx ? `<button type="button" data-toggle-ex="${esc(l.id)}" class="ml-1 badge-primary px-1.5 py-0.5 rounded text-xs cursor-pointer">${l.exercises.length} ex ${isExp ? '▲' : '▼'}</button>` : ''}
+                              </td>
+                              <td class="py-2.5 px-2">${statusBadge(l.status)}</td>
+                              <td class="py-2.5 pl-2 pr-3 text-right whitespace-nowrap no-print">
+                                <button type="button" data-toggle-status="${esc(l.id)}" class="btn-ghost px-1.5 py-1 rounded text-xs cursor-pointer" title="Present / Absent">⇄</button>
+                                <button type="button" data-edit-log="${esc(l.id)}" class="btn-ghost p-1 rounded cursor-pointer" title="${esc(dict.edit)}">
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                </button>
+                                <button type="button" data-del-log="${esc(l.id)}" class="btn-ghost p-1 rounded cursor-pointer" style="color:var(--error)" title="${esc(dict.delete)}">
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                                </button>
+                              </td>
+                            </tr>
+                            ${hasEx && isExp ? `
+                              <tr class="surface-subtle">
+                                <td colspan="7" class="px-4 py-2.5 text-xs">
+                                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                    ${l.exercises.map(ex => `<div class="flex justify-between gap-2 border-b border-[var(--card-border)] pb-1"><span class="font-medium">${esc(ex.name)}</span><span class="tabular text-[var(--muted-foreground)]">${esc(ex.summary || `${ex.sets || ''}×${ex.reps || ''} ${ex.weight || ''}`)}</span></div>`).join('')}
+                                  </div>
+                                  ${l.notes ? `<div class="mt-2 text-[var(--muted-foreground)]">${esc(dict.notes)}: ${esc(l.notes)}</div>` : ''}
+                                </td>
+                              </tr>
+                            ` : ''}
+                          `;
+                        }).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                ` : `
+                  <div class="p-8 text-center text-xs text-[var(--muted-foreground)]">${esc(dict.emptyDate)}</div>
+                `}
+              </section>
+
+              <!-- WhatsApp Daily Report Panel -->
+              <aside class="lg:col-span-4 surface-card rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="text-sm font-bold">${esc(dict.waPreview)}</h2>
+                  <button id="d-copy-wa-side" type="button" class="btn-primary px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer no-print">Copy</button>
+                </div>
+                <pre id="wa-report-pre" class="surface-subtle rounded-lg p-3 text-xs whitespace-pre-wrap font-mono leading-relaxed overflow-x-auto">${esc(waText)}</pre>
+                <div class="text-xs text-[var(--muted-foreground)]">
+                  ${data.lang === 'mr'
+                    ? 'प्रत्येक तारखेचा रिपोर्ट आपोआप वेगळा सेव्ह होतो — जुना डेटा कधीच पुसला जाणार नाही.'
+                    : 'Every date is saved separately so previous reports are never overwritten.'}
+                </div>
+              </aside>
+            </div>
+          </div>
+        `;
+
+        // Date controls
+        document.getElementById('d-prev').addEventListener('click', () => { ui.selectedDate = addDaysISO(ui.selectedDate, -1); ui.calendarMonth = ui.selectedDate.slice(0, 7); renderAll(); });
+        document.getElementById('d-next').addEventListener('click', () => { ui.selectedDate = addDaysISO(ui.selectedDate, 1); ui.calendarMonth = ui.selectedDate.slice(0, 7); renderAll(); });
+        document.getElementById('d-picker').addEventListener('change', (e) => { if (e.target.value) { ui.selectedDate = e.target.value; ui.calendarMonth = e.target.value.slice(0, 7); renderAll(); } });
+        document.getElementById('d-today').addEventListener('click', () => { ui.selectedDate = todayISO(); ui.calendarMonth = ui.selectedDate.slice(0, 7); renderAll(); });
+        const d10 = document.getElementById('d-dec10');
+        if (d10) d10.addEventListener('click', () => { ui.selectedDate = '2026-12-10'; ui.calendarMonth = '2026-12'; renderAll(); });
+        document.getElementById('d-print').addEventListener('click', () => window.print());
+        document.getElementById('d-copy-wa-top').addEventListener('click', () => copyText(waText, dict.waCopied));
+        document.getElementById('d-copy-wa-side').addEventListener('click', () => copyText(waText, dict.waCopied));
+
+        // Quick Add wiring
+        const qClient = document.getElementById('q-client');
+        const qWorkout = document.getElementById('q-workout');
+        const qPreview = document.getElementById('q-client-preview');
+
+        function updatePreview() {
+          const cl = findClientByQuery(qClient.value);
+          if (!cl) { qPreview.classList.add('hidden'); return; }
+          qPreview.classList.remove('hidden');
+          const ptBadge = cl.ptStatus === 'Paid' ? 'badge-success' : cl.ptStatus === 'Pending' ? 'badge-warning' : 'badge-neutral';
+          qPreview.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold">#${esc(cl.id)} ${esc(cl.name)}</span>
+              <span class="text-[var(--muted-foreground)]">${esc(cl.timing || '')}</span>
+              <span class="${ptBadge} px-1.5 py-0.5 rounded text-xs">PT: ${esc(cl.ptStatus)}${cl.ptLeft ? ` · ${cl.ptLeft} left` : ''}</span>
+            </div>
+            ${cl.ptLeft > 0 ? `<label class="flex items-center gap-1.5 cursor-pointer"><input id="q-dec-pt" type="checkbox" class="accent-[var(--primary)]" /><span>${esc(dict.decrementPt)}</span></label>` : ''}
+          `;
+        }
+        qClient.addEventListener('input', updatePreview);
+
+        main.querySelectorAll('[data-qchip]').forEach(ch => ch.addEventListener('click', () => { qWorkout.value = ch.dataset.qchip; qWorkout.focus(); }));
+
+        function submitQuick(forceAbsent) {
+          const cl = findClientByQuery(qClient.value);
+          if (!cl) { showToast(dict.invalidClient, 'error'); qClient.focus(); return; }
+          const rawW = qWorkout.value.trim();
+          const isAbsent = forceAbsent || rawW.toLowerCase() === 'a';
+          const status = isAbsent ? 'absent' : (rawW ? 'completed' : 'in_progress');
+          const decBox = document.getElementById('q-dec-pt');
+          if (!isAbsent && decBox && decBox.checked && cl.ptLeft > 0) {
+            cl.ptLeft -= 1;
+          }
+          data.logs.push({
+            id: uid('log'),
+            date: ui.selectedDate,
+            clientId: cl.id,
+            workout: isAbsent ? '' : rawW,
+            status,
+            exercises: [],
+            notes: ''
+          });
+          saveState();
+          showToast(dict.savedToast);
+          renderAll();
+        }
+        document.getElementById('q-add-present').addEventListener('click', () => submitQuick(false));
+        document.getElementById('q-add-absent').addEventListener('click', () => submitQuick(true));
+        qWorkout.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submitQuick(false); } });
+        document.getElementById('q-open-detailed').addEventListener('click', () => openLogModal({ date: ui.selectedDate, clientId: findClientByQuery(qClient.value)?.id || '' }));
+
+        // Row actions
+        wireLogActions(main);
+      }
+
+      function wireLogActions(container) {
+        container.querySelectorAll('[data-open-client]').forEach(b => b.addEventListener('click', () => openClientDetailModal(b.dataset.openClient)));
+        container.querySelectorAll('[data-toggle-ex]').forEach(b => b.addEventListener('click', () => { ui.expandedLogIds[b.dataset.toggleEx] = !ui.expandedLogIds[b.dataset.toggleEx]; renderAll(); }));
+        container.querySelectorAll('[data-toggle-status]').forEach(b => b.addEventListener('click', () => {
+          const log = data.logs.find(x => x.id === b.dataset.toggleStatus);
+          if (!log) return;
+          log.status = log.status === 'absent' ? (log.workout ? 'completed' : 'in_progress') : 'absent';
+          saveState();
+          renderAll();
+        }));
+        container.querySelectorAll('[data-edit-log]').forEach(b => b.addEventListener('click', () => {
+          const log = data.logs.find(x => x.id === b.dataset.editLog);
+          if (log) openLogModal({ editLog: log });
+        }));
+        container.querySelectorAll('[data-del-log]').forEach(b => b.addEventListener('click', () => {
+          confirmModal(data.lang === 'mr' ? 'ही वर्कआउट नोंद हटवायची का?' : 'Delete this workout entry?', () => {
+            data.logs = data.logs.filter(x => x.id !== b.dataset.delLog);
+            saveState();
+            showToast(t().deletedToast);
+            renderAll();
+          });
+        }));
+      }
+
+      // ---- TAB 2: DATE-WISE HISTORY & CALENDAR ----
+      function getFilteredLogs() {
+        const q = ui.historySearch.trim().toLowerCase();
+        return data.logs.filter(l => {
+          if (ui.historyClient !== 'all' && l.clientId !== ui.historyClient) return false;
+          if (ui.historyStatus !== 'all' && l.status !== ui.historyStatus) return false;
+          if (q) {
+            const cl = clientById(l.clientId);
+            const hay = `${l.clientId} ${cl?.name || ''} ${l.workout || ''} ${l.notes || ''} ${l.date} ${(l.exercises || []).map(e => e.name).join(' ')}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        }).sort((a, b) => b.date.localeCompare(a.date));
+      }
+
+      function renderCalendarGrid(filtered) {
+        const dict = t();
+        const [yy, mm] = ui.calendarMonth.split('-').map(Number);
+        const startWd = new Date(yy, mm - 1, 1).getDay();
+        const daysInMonth = new Date(yy, mm, 0).getDate();
+        const td = todayISO();
+        const map = {};
+        filtered.forEach(l => {
+          if (!map[l.date]) map[l.date] = { p: 0, a: 0, o: 0 };
+          if (l.status === 'completed') map[l.date].p++;
+          else if (l.status === 'absent') map[l.date].a++;
+          else map[l.date].o++;
+        });
+        let cells = '';
+        for (let i = 0; i < startWd; i++) cells += `<div class="h-12 sm:h-14"></div>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${yy}-${String(mm).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const info = map[iso];
+          cells += `
+            <button type="button" data-cal-d="${iso}" class="h-12 sm:h-14 rounded-lg border border-[var(--card-border)] bg-[var(--background)] hover:border-[var(--primary)] p-1 flex flex-col items-center justify-between cursor-pointer ${iso === ui.selectedDate ? 'cal-cell-active' : ''} ${iso === td ? 'cal-cell-today' : ''}">
+              <span class="text-xs font-medium tabular">${d}</span>
+              ${info ? `<div class="flex items-center gap-0.5 flex-wrap justify-center">
+                ${info.p ? `<span class="badge-success px-1 rounded-full text-xs leading-4 tabular font-semibold">${info.p}</span>` : ''}
+                ${info.a ? `<span class="badge-error px-1 rounded-full text-xs leading-4 tabular font-semibold">${info.a}</span>` : ''}
+                ${!info.p && !info.a ? `<span class="badge-warning px-1 rounded-full text-xs leading-4 tabular font-semibold">${info.o}</span>` : ''}
+              </div>` : `<span class="h-4"></span>`}
+            </button>`;
+        }
+        return `
+          <div class="surface-card rounded-xl p-3 sm:p-4">
+            <div class="flex items-center justify-between mb-3">
+              <button id="h-prev-m" type="button" class="btn-secondary p-1.5 rounded-lg cursor-pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <div class="text-sm font-bold">${esc(dict.months[mm - 1])} ${yy}</div>
+              <button id="h-next-m" type="button" class="btn-secondary p-1.5 rounded-lg cursor-pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-xs text-[var(--muted-foreground)] mb-1">${dict.daysShort.map(ds => `<div>${esc(ds)}</div>`).join('')}</div>
+            <div class="grid grid-cols-7 gap-1">${cells}</div>
+          </div>
+        `;
+      }
+
+      function renderHistoryView(main) {
+        const dict = t();
+        const filtered = getFilteredLogs();
+        const grouped = {};
+        filtered.forEach(l => { (grouped[l.date] = grouped[l.date] || []).push(l); });
+        const dates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+        const selLogs = filtered.filter(l => l.date === ui.selectedDate);
+
+        main.innerHTML = `
+          <div class="space-y-4">
+            <div class="surface-card rounded-xl p-3 space-y-2.5 no-print">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1 surface-subtle p-1 rounded-lg">
+                  <button type="button" data-hv="calendar" class="px-3 py-1 rounded-md text-xs font-medium cursor-pointer ${ui.historyView === 'calendar' ? 'btn-primary' : 'btn-ghost'}">${esc(dict.calendarView)}</button>
+                  <button type="button" data-hv="list" class="px-3 py-1 rounded-md text-xs font-medium cursor-pointer ${ui.historyView === 'list' ? 'btn-primary' : 'btn-ghost'}">${esc(dict.listView)}</button>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-[var(--muted-foreground)] tabular">${esc(dict.totalRecords)}: <strong class="text-[var(--foreground)]">${filtered.length}</strong></span>
+                  <button id="h-csv" type="button" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">${esc(dict.exportCsv)}</button>
+                  <button id="h-print" type="button" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">${esc(dict.print)}</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input id="h-search" type="search" value="${esc(ui.historySearch)}" placeholder="${esc(dict.searchPlaceholder)}" class="input-field" />
+                <select id="h-client" class="input-field">
+                  <option value="all">${esc(dict.allClients)}</option>
+                  ${data.clients.map(c => `<option value="${esc(c.id)}" ${ui.historyClient === c.id ? 'selected' : ''}>#${esc(c.id)} — ${esc(c.name)}</option>`).join('')}
+                </select>
+                <select id="h-status" class="input-field">
+                  <option value="all" ${ui.historyStatus === 'all' ? 'selected' : ''}>${esc(dict.allStatuses)}</option>
+                  <option value="completed" ${ui.historyStatus === 'completed' ? 'selected' : ''}>${esc(dict.completed)}</option>
+                  <option value="absent" ${ui.historyStatus === 'absent' ? 'selected' : ''}>${esc(dict.absent)}</option>
+                  <option value="in_progress" ${ui.historyStatus === 'in_progress' ? 'selected' : ''}>${esc(dict.inProgress)}</option>
+                </select>
+              </div>
+            </div>
+
+            ${ui.historyView === 'calendar' ? `
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <div class="lg:col-span-6">${renderCalendarGrid(filtered)}</div>
+                <div class="lg:col-span-6 surface-card rounded-xl p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-sm font-bold">${esc(formatFullDate(ui.selectedDate))}</h2>
+                    <div class="flex items-center gap-1.5 no-print">
+                      <button id="h-copy-day-wa" type="button" class="btn-secondary px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer">Copy WA</button>
+                      <button id="h-open-in-daily" type="button" class="btn-primary px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">${esc(dict.edit)}</button>
+                    </div>
+                  </div>
+                  ${selLogs.length ? `
+                    <div class="divide-y divide-[var(--card-border)]">
+                      ${selLogs.map((l, idx) => {
+                        const cl = clientById(l.clientId);
+                        return `
+                          <div class="py-2 flex items-center justify-between gap-2 text-xs">
+                            <div class="min-w-0">
+                              <div class="font-semibold truncate">${idx + 1}. #${esc(l.clientId)} ${esc(cl ? cl.name : '')} <span class="font-normal text-[var(--muted-foreground)]">${cl?.timing ? `(${esc(cl.timing)})` : ''}</span></div>
+                              <div class="text-[var(--muted-foreground)] mt-0.5">${l.status === 'absent' ? 'ABSENT ❌' : esc(l.workout || '—')}</div>
+                            </div>
+                            ${statusBadge(l.status)}
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  ` : `<div class="py-6 text-center text-xs text-[var(--muted-foreground)]">${esc(dict.emptyDate)}</div>`}
+                </div>
+              </div>
+            ` : `
+              <div class="space-y-4">
+                ${dates.length ? dates.map(dt => `
+                  <section class="surface-card rounded-xl overflow-hidden">
+                    <div class="px-4 py-2.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+                      <h2 class="text-sm font-bold">${esc(formatFullDate(dt))}</h2>
+                      <div class="flex items-center gap-2">
+                        <span class="badge-neutral px-2 py-0.5 rounded-full text-xs tabular">${grouped[dt].length}</span>
+                        <button type="button" data-copy-date-wa="${dt}" class="btn-secondary px-2 py-1 rounded text-xs cursor-pointer no-print">Copy WA</button>
+                      </div>
+                    </div>
+                    <div class="divide-y divide-[var(--card-border)]">
+                      ${grouped[dt].map((l, idx) => {
+                        const cl = clientById(l.clientId);
+                        return `
+                          <div class="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+                            <div class="min-w-0">
+                              <button type="button" data-open-client="${esc(l.clientId)}" class="font-semibold hover:underline cursor-pointer text-left">${idx + 1}. #${esc(l.clientId)} ${esc(cl ? cl.name : '')}</button>
+                              <span class="text-[var(--muted-foreground)] ml-1.5">${esc(cl?.timing || '')}</span>
+                              <span class="ml-2 font-medium">${l.status === 'absent' ? 'ABSENT ❌' : esc(l.workout || '—')}</span>
+                            </div>
+                            ${statusBadge(l.status)}
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </section>
+                `).join('') : `<div class="surface-card rounded-xl p-8 text-center text-xs text-[var(--muted-foreground)]">${esc(dict.emptyDate)}</div>`}
+              </div>
+            `}
+          </div>
+        `;
+
+        main.querySelectorAll('[data-hv]').forEach(b => b.addEventListener('click', () => { ui.historyView = b.dataset.hv; renderAll(); }));
+        document.getElementById('h-search').addEventListener('input', (e) => { ui.historySearch = e.target.value; const p = e.target.selectionStart; renderHistoryView(main); const n = document.getElementById('h-search'); n.focus(); n.setSelectionRange(p, p); });
+        document.getElementById('h-client').addEventListener('change', (e) => { ui.historyClient = e.target.value; renderAll(); });
+        document.getElementById('h-status').addEventListener('change', (e) => { ui.historyStatus = e.target.value; renderAll(); });
+        document.getElementById('h-csv').addEventListener('click', () => exportLogsCSV(filtered));
+        document.getElementById('h-print').addEventListener('click', () => window.print());
+
+        if (ui.historyView === 'calendar') {
+          document.getElementById('h-prev-m').addEventListener('click', () => { const [y, m] = ui.calendarMonth.split('-').map(Number); const d = new Date(y, m - 2, 1); ui.calendarMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; renderAll(); });
+          document.getElementById('h-next-m').addEventListener('click', () => { const [y, m] = ui.calendarMonth.split('-').map(Number); const d = new Date(y, m, 1); ui.calendarMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; renderAll(); });
+          main.querySelectorAll('[data-cal-d]').forEach(b => b.addEventListener('click', () => { ui.selectedDate = b.dataset.calD; renderAll(); }));
+          document.getElementById('h-copy-day-wa').addEventListener('click', () => copyText(buildWhatsAppText(ui.selectedDate), dict.waCopied));
+          document.getElementById('h-open-in-daily').addEventListener('click', () => { ui.tab = 'daily'; renderAll(); });
+        } else {
+          main.querySelectorAll('[data-copy-date-wa]').forEach(b => b.addEventListener('click', () => copyText(buildWhatsAppText(b.dataset.copyDateWa), dict.waCopied)));
+          main.querySelectorAll('[data-open-client]').forEach(b => b.addEventListener('click', () => openClientDetailModal(b.dataset.openClient)));
+        }
+      }
+
+      // ---- TAB 3: CLIENTS, PT PAYMENTS & 50% INCENTIVE ----
+      function renderClientsView(main) {
+        const dict = t();
+        const q = ui.clientSearch.trim().toLowerCase();
+        const list = data.clients.filter(c => {
+          if (ui.clientFilter === 'pt_paid' && c.ptStatus !== 'Paid') return false;
+          if (ui.clientFilter === 'pt_pending' && c.ptStatus !== 'Pending') return false;
+          if (ui.clientFilter === 'gym_free' && String(c.gymPay).toLowerCase() !== 'free') return false;
+          if (q) {
+            const hay = `${c.id} ${c.name} ${c.phone} ${c.timing} ${c.ptStatus}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        }).sort((a, b) => {
+          if (ui.clientSort === 'name') return a.name.localeCompare(b.name);
+          if (ui.clientSort === 'id') return String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
+          if (ui.clientSort === 'pt_pay') return (Number(b.ptPay) || 0) - (Number(a.ptPay) || 0);
+          return timeSortKey(a.timing) - timeSortKey(b.timing);
+        });
+
+        const totalPtClients = data.clients.filter(c => c.ptStatus === 'Paid' || Number(c.ptPay) > 0).length;
+        const totalPtAmt = data.clients.reduce((s, c) => s + (Number(c.ptPay) || 0), 0);
+        const incentive50 = Math.round(totalPtAmt * 0.5);
+
+        main.innerHTML = `
+          <div class="space-y-4">
+            <!-- Summary KPIs matching Excel Incentive Sheet -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div class="surface-card rounded-xl p-3">
+                <div class="text-xs text-[var(--muted-foreground)]">${esc(dict.totalClients)}</div>
+                <div class="text-2xl font-bold tabular mt-0.5">${data.clients.length}</div>
+              </div>
+              <div class="surface-card rounded-xl p-3">
+                <div class="text-xs text-[var(--muted-foreground)]">${esc(dict.paidPtClients)}</div>
+                <div class="text-2xl font-bold tabular mt-0.5">${totalPtClients}</div>
+              </div>
+              <div class="surface-card rounded-xl p-3">
+                <div class="text-xs text-[var(--muted-foreground)]">${esc(dict.totalPtAmt)}</div>
+                <div class="text-xl sm:text-2xl font-bold tabular mt-0.5">${fmtInr(totalPtAmt)}</div>
+              </div>
+              <div class="surface-card rounded-xl p-3">
+                <div class="text-xs text-[var(--muted-foreground)]">${esc(dict.trainerIncentive)}</div>
+                <div class="text-xl sm:text-2xl font-bold tabular mt-0.5" style="color:var(--success)">${fmtInr(incentive50)}</div>
+              </div>
+            </div>
+
+            <!-- Search & Controls -->
+            <div class="surface-card rounded-xl p-3 flex flex-wrap items-center gap-2 no-print">
+              <input id="c-search" type="search" value="${esc(ui.clientSearch)}" placeholder="${esc(dict.searchPlaceholder)}" class="input-field flex-1 min-w-[180px]" />
+              <select id="c-filter" class="input-field !w-auto">
+                <option value="all" ${ui.clientFilter === 'all' ? 'selected' : ''}>${esc(dict.allClients)}</option>
+                <option value="pt_paid" ${ui.clientFilter === 'pt_paid' ? 'selected' : ''}>PT Paid</option>
+                <option value="pt_pending" ${ui.clientFilter === 'pt_pending' ? 'selected' : ''}>PT Pending</option>
+                <option value="gym_free" ${ui.clientFilter === 'gym_free' ? 'selected' : ''}>Gym Free</option>
+              </select>
+              <select id="c-sort" class="input-field !w-auto">
+                <option value="timing" ${ui.clientSort === 'timing' ? 'selected' : ''}>Sort: Batch</option>
+                <option value="name" ${ui.clientSort === 'name' ? 'selected' : ''}>Sort: Name</option>
+                <option value="id" ${ui.clientSort === 'id' ? 'selected' : ''}>Sort: ID</option>
+                <option value="pt_pay" ${ui.clientSort === 'pt_pay' ? 'selected' : ''}>Sort: PT ₹</option>
+              </select>
+              <div class="flex items-center gap-1 surface-subtle p-1 rounded-lg">
+                <button type="button" data-cv="cards" class="px-2 py-1 rounded text-xs cursor-pointer ${ui.clientView === 'cards' ? 'btn-primary' : 'btn-ghost'}">${esc(dict.cardsView)}</button>
+                <button type="button" data-cv="table" class="px-2 py-1 rounded text-xs cursor-pointer ${ui.clientView === 'table' ? 'btn-primary' : 'btn-ghost'}">${esc(dict.tableView)}</button>
+              </div>
+              <button id="c-add" type="button" class="btn-primary px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap">${esc(dict.addClient)}</button>
+            </div>
+
+            ${ui.clientView === 'table' ? `
+              <div class="surface-card rounded-xl overflow-x-auto">
+                <table class="w-full text-xs">
+                  <thead class="surface-subtle text-[var(--muted-foreground)] text-left">
+                    <tr>
+                      <th class="py-2.5 pl-3 pr-2">ID</th>
+                      <th class="py-2.5 px-2">${esc(dict.client)}</th>
+                      <th class="py-2.5 px-2">${esc(dict.mobile)}</th>
+                      <th class="py-2.5 px-2">${esc(dict.timing)}</th>
+                      <th class="py-2.5 px-2 text-right">${esc(dict.gymPay)}</th>
+                      <th class="py-2.5 px-2">${esc(dict.ptStatus)}</th>
+                      <th class="py-2.5 px-2 text-right">${esc(dict.ptPay)}</th>
+                      <th class="py-2.5 px-2 text-right">${esc(dict.incentive)}</th>
+                      <th class="py-2.5 px-2 text-center">${esc(dict.ptLeft)}</th>
+                      <th class="py-2.5 px-2">${esc(dict.ptExpiry)}</th>
+                      <th class="py-2.5 pl-2 pr-3 no-print"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${list.map(c => {
+                      const inc = Math.round((Number(c.ptPay) || 0) * 0.5);
+                      return `
+                        <tr class="border-t border-[var(--card-border)] hover:bg-[var(--content)]">
+                          <td class="py-2 pl-3 pr-2 font-mono tabular">${esc(c.id)}</td>
+                          <td class="py-2 px-2"><button type="button" data-open-client="${esc(c.id)}" class="font-semibold hover:underline cursor-pointer text-left">${esc(c.name)}</button></td>
+                          <td class="py-2 px-2 tabular">${esc(c.phone || '—')}</td>
+                          <td class="py-2 px-2 tabular whitespace-nowrap">${esc(c.timing || '—')}</td>
+                          <td class="py-2 px-2 text-right tabular">${c.gymPay === 'Free' ? 'Free' : (c.gymPay ? fmtInr(c.gymPay) : '—')}</td>
+                          <td class="py-2 px-2"><span class="${c.ptStatus === 'Paid' ? 'badge-success' : c.ptStatus === 'Pending' ? 'badge-warning' : 'badge-neutral'} px-1.5 py-0.5 rounded-full text-xs">${esc(c.ptStatus)}</span></td>
+                          <td class="py-2 px-2 text-right tabular">${c.ptPay ? fmtInr(c.ptPay) : '—'}</td>
+                          <td class="py-2 px-2 text-right tabular font-medium" style="color:${inc ? 'var(--success)' : 'inherit'}">${inc ? fmtInr(inc) : '—'}</td>
+                          <td class="py-2 px-2 text-center tabular">${c.ptLeft || '—'}</td>
+                          <td class="py-2 px-2 tabular whitespace-nowrap">${formatShortDate(c.ptExpiry)}</td>
+                          <td class="py-2 pl-2 pr-3 text-right whitespace-nowrap no-print">
+                            <button type="button" data-edit-client="${esc(c.id)}" class="btn-ghost p-1 rounded cursor-pointer">✎</button>
+                            <button type="button" data-del-client="${esc(c.id)}" class="btn-ghost p-1 rounded cursor-pointer" style="color:var(--error)">✕</button>
+                          </td>
+                        </tr>`;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${list.map(c => {
+                  const inc = Math.round((Number(c.ptPay) || 0) * 0.5);
+                  const sessionCount = data.logs.filter(l => l.clientId === c.id && l.status === 'completed').length;
+                  const cleanPh = String(c.phone || '').replace(/\D/g, '');
+                  const waPh = cleanPh.length === 10 ? `91${cleanPh}` : cleanPh;
+                  return `
+                    <article class="surface-card rounded-xl p-3.5 flex flex-col gap-2.5">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <div class="w-9 h-9 rounded-full badge-primary flex items-center justify-center text-xs font-bold shrink-0">${esc(initials(c.name))}</div>
+                          <div class="min-w-0">
+                            <button type="button" data-open-client="${esc(c.id)}" class="font-bold text-sm hover:underline cursor-pointer truncate block max-w-full text-left">${esc(c.name)}</button>
+                            <div class="text-xs text-[var(--muted-foreground)] tabular">#${esc(c.id)} · ${esc(c.timing || '—')}</div>
+                          </div>
+                        </div>
+                        <span class="${c.ptStatus === 'Paid' ? 'badge-success' : c.ptStatus === 'Pending' ? 'badge-warning' : 'badge-neutral'} px-2 py-0.5 rounded-full text-xs shrink-0">${esc(c.ptStatus)}</span>
+                      </div>
+                      <div class="grid grid-cols-3 gap-1.5 text-center surface-subtle rounded-lg p-2 text-xs">
+                        <div><div class="text-[var(--muted-foreground)]">Gym</div><div class="font-semibold tabular">${c.gymPay === 'Free' ? 'Free' : (c.gymPay ? fmtInr(c.gymPay) : '—')}</div></div>
+                        <div><div class="text-[var(--muted-foreground)]">PT ₹</div><div class="font-semibold tabular">${c.ptPay ? fmtInr(c.ptPay) : '—'}</div></div>
+                        <div><div class="text-[var(--muted-foreground)]">50%</div><div class="font-semibold tabular" style="color:${inc ? 'var(--success)' : 'inherit'}">${inc ? fmtInr(inc) : '—'}</div></div>
+                      </div>
+                      <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                        <span class="tabular">${esc(dict.ptExpiry)}: ${formatShortDate(c.ptExpiry)}</span>
+                        <span class="tabular font-medium text-[var(--foreground)]">${sessionCount} logs${c.ptLeft ? ` · ${c.ptLeft} PT` : ''}</span>
+                      </div>
+                      <div class="pt-2 border-t border-[var(--card-border)] flex items-center justify-between gap-1.5 mt-auto">
+                        <div class="flex items-center gap-1">
+                          <button type="button" data-open-client="${esc(c.id)}" class="btn-secondary px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer">Profile</button>
+                          <button type="button" data-log-client="${esc(c.id)}" class="btn-primary px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">+ Log</button>
+                        </div>
+                        <div class="flex items-center gap-0.5">
+                          ${cleanPh ? `<a href="tel:${esc(cleanPh)}" class="btn-ghost p-1.5 rounded" title="Call"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
+                          <a href="https://wa.me/${esc(waPh)}" target="_blank" rel="noopener noreferrer" class="btn-ghost p-1.5 rounded" style="color:var(--success)" title="WhatsApp"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>` : ''}
+                          <button type="button" data-edit-client="${esc(c.id)}" class="btn-ghost p-1.5 rounded cursor-pointer" title="${esc(dict.edit)}">✎</button>
+                          <button type="button" data-del-client="${esc(c.id)}" class="btn-ghost p-1.5 rounded cursor-pointer" style="color:var(--error)" title="${esc(dict.delete)}">✕</button>
+                        </div>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+
+        document.getElementById('c-search').addEventListener('input', (e) => { ui.clientSearch = e.target.value; const p = e.target.selectionStart; renderClientsView(main); const n = document.getElementById('c-search'); n.focus(); n.setSelectionRange(p, p); });
+        document.getElementById('c-filter').addEventListener('change', (e) => { ui.clientFilter = e.target.value; renderAll(); });
+        document.getElementById('c-sort').addEventListener('change', (e) => { ui.clientSort = e.target.value; renderAll(); });
+        main.querySelectorAll('[data-cv]').forEach(b => b.addEventListener('click', () => { ui.clientView = b.dataset.cv; renderAll(); }));
+        document.getElementById('c-add').addEventListener('click', () => openClientModal(null));
+        main.querySelectorAll('[data-open-client]').forEach(b => b.addEventListener('click', () => openClientDetailModal(b.dataset.openClient)));
+        main.querySelectorAll('[data-log-client]').forEach(b => b.addEventListener('click', () => openLogModal({ date: ui.selectedDate, clientId: b.dataset.logClient })));
+        main.querySelectorAll('[data-edit-client]').forEach(b => b.addEventListener('click', () => openClientModal(b.dataset.editClient)));
+        main.querySelectorAll('[data-del-client]').forEach(b => b.addEventListener('click', () => {
+          confirmModal(data.lang === 'mr' ? 'हा क्लायंट आणि त्याच्या नोंदी हटवायच्या का?' : 'Delete this client and all their logs?', () => {
+            data.clients = data.clients.filter(x => x.id !== b.dataset.delClient);
+            data.logs = data.logs.filter(x => x.clientId !== b.dataset.delClient);
+            saveState();
+            showToast(t().deletedToast);
+            renderAll();
+          });
+        }));
+      }
+
+      // ---- TAB 4: PPL 6-DAY PROGRESSIVE OVERLOAD TRACKER ----
+      function renderPplView(main) {
+        const dict = t();
+        const draft = data.pplDraft;
+        const activeSplit = PPL_SPLIT.find(s => s.key === draft.splitKey) || PPL_SPLIT[0];
+
+        function calcRow(r) {
+          const w1 = Number(r.s1w) || 0, r1 = Number(r.s1r) || 0;
+          const w2 = Number(r.s2w) || 0, r2 = Number(r.s2r) || 0;
+          const w3 = Number(r.s3w) || 0, r3 = Number(r.s3r) || 0;
+          const w4 = Number(r.s4w) || 0, r4 = Number(r.s4r) || 0;
+          const maxWt = Math.max(w1, w2, w3, w4);
+          const vol = (w1 * r1) + (w2 * r2) + (w3 * r3) + (w4 * r4);
+          const target = maxWt > 0 ? maxWt + 2.5 : '—';
+          return { maxWt, vol, target };
+        }
+
+        main.innerHTML = `
+          <div class="space-y-4">
+            <div class="surface-card rounded-xl p-3.5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm font-bold">${esc(dict.pplTitle)}</h2>
+                <button id="ppl-save-log" type="button" class="btn-primary px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">${esc(dict.saveToDateLog)}</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select id="ppl-client" class="input-field">
+                  ${data.clients.map(c => `<option value="${esc(c.id)}" ${draft.clientId === c.id ? 'selected' : ''}>#${esc(c.id)} — ${esc(c.name)}</option>`).join('')}
+                </select>
+                <input id="ppl-date" type="date" value="${esc(ui.selectedDate)}" class="input-field tabular" />
+                <select id="ppl-split" class="input-field font-semibold">
+                  ${PPL_SPLIT.map(s => `<option value="${s.key}" ${draft.splitKey === s.key ? 'selected' : ''}>${s.label}</option>`).join('')}
+                </select>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${PPL_SPLIT.map(s => `<button type="button" data-ppl-key="${s.key}" class="${draft.splitKey === s.key ? 'btn-primary' : 'btn-secondary'} px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer">${s.label}</button>`).join('')}
+              </div>
+            </div>
+
+            <div class="surface-card rounded-xl overflow-x-auto">
+              <table class="w-full text-xs">
+                <thead class="surface-subtle text-[var(--muted-foreground)] text-left">
+                  <tr>
+                    <th class="py-2 pl-3 pr-2">#</th>
+                    <th class="py-2 px-2 min-w-[160px]">Exercise</th>
+                    <th class="py-2 px-1 text-center">S1 Wt/Reps</th>
+                    <th class="py-2 px-1 text-center">S2 Wt/Reps</th>
+                    <th class="py-2 px-1 text-center">S3 Wt/Reps</th>
+                    <th class="py-2 px-1 text-center">S4 Wt/Reps</th>
+                    <th class="py-2 px-2 text-center">${esc(dict.maxWt)}</th>
+                    <th class="py-2 px-2 text-center">${esc(dict.totalVol)}</th>
+                    <th class="py-2 pl-2 pr-3 text-center">${esc(dict.nextTarget)}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${draft.rows.map((r, i) => {
+                    const st = calcRow(r);
+                    return `
+                      <tr class="border-t border-[var(--card-border)]" data-ridx="${i}">
+                        <td class="py-2 pl-3 pr-2 tabular text-[var(--muted-foreground)]">${i + 1}</td>
+                        <td class="py-2 px-2"><input type="text" list="exercise-datalist" data-f="name" value="${esc(r.name)}" class="input-field !py-1 text-xs" /></td>
+                        ${[1,2,3,4].map(n => `
+                          <td class="py-2 px-1">
+                            <div class="flex items-center gap-1 min-w-[88px]">
+                              <input type="number" step="0.5" data-f="s${n}w" value="${esc(r[`s${n}w`])}" placeholder="kg" class="input-field !py-1 !px-1 text-xs text-center tabular" />
+                              <input type="number" data-f="s${n}r" value="${esc(r[`s${n}r`])}" placeholder="rep" class="input-field !py-1 !px-1 text-xs text-center tabular" />
+                            </div>
+                          </td>
+                        `).join('')}
+                        <td class="py-2 px-2 text-center font-bold tabular ppl-max">${st.maxWt || 0}</td>
+                        <td class="py-2 px-2 text-center font-semibold tabular ppl-vol">${st.vol || 0}</td>
+                        <td class="py-2 pl-2 pr-3 text-center font-bold tabular ppl-tgt" style="color:var(--success)">${st.target}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('ppl-client').addEventListener('change', (e) => { draft.clientId = e.target.value; saveState(); });
+        document.getElementById('ppl-date').addEventListener('change', (e) => { if (e.target.value) ui.selectedDate = e.target.value; });
+        function switchSplit(key) {
+          const sp = PPL_SPLIT.find(s => s.key === key);
+          if (!sp) return;
+          draft.splitKey = key;
+          draft.rows = sp.exercises.map(name => ({ name, s1w: '', s1r: '', s2w: '', s2r: '', s3w: '', s3r: '', s4w: '', s4r: '' }));
+          saveState();
+          renderAll();
+        }
+        document.getElementById('ppl-split').addEventListener('change', (e) => switchSplit(e.target.value));
+        main.querySelectorAll('[data-ppl-key]').forEach(b => b.addEventListener('click', () => switchSplit(b.dataset.pplKey)));
+
+        main.querySelectorAll('[data-ridx] input').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const tr = inp.closest('[data-ridx]');
+            const idx = Number(tr.dataset.ridx);
+            draft.rows[idx][inp.dataset.f] = inp.value;
+            const st = calcRow(draft.rows[idx]);
+            tr.querySelector('.ppl-max').textContent = st.maxWt || 0;
+            tr.querySelector('.ppl-vol').textContent = st.vol || 0;
+            tr.querySelector('.ppl-tgt').textContent = st.target;
+            saveState();
+          });
+        });
+
+        document.getElementById('ppl-save-log').addEventListener('click', () => {
+          const cid = document.getElementById('ppl-client').value;
+          const dt = document.getElementById('ppl-date').value || todayISO();
+          const exercises = draft.rows
+            .map(r => {
+              const sets = [1,2,3,4].map(n => (r[`s${n}w`] || r[`s${n}r`]) ? `${r[`s${n}w`] || 0}×${r[`s${n}r`] || 0}` : null).filter(Boolean);
+              const st = calcRow(r);
+              return { name: r.name.trim(), sets: sets.length, reps: '', weight: st.maxWt ? `${st.maxWt}kg` : '', summary: sets.length ? `${sets.join(', ')} (Vol ${st.vol}kg)` : '' };
+            })
+            .filter(ex => ex.name && !ex.name.startsWith('[') && ex.sets > 0);
+          const totalVol = draft.rows.reduce((s, r) => s + calcRow(r).vol, 0);
+          data.logs.push({
+            id: uid('log'),
+            date: dt,
+            clientId: cid,
+            workout: activeSplit.label,
+            status: 'completed',
+            exercises,
+            notes: totalVol ? `Total Volume: ${totalVol} kg` : ''
+          });
+          ui.selectedDate = dt;
+          ui.calendarMonth = dt.slice(0, 7);
+          saveState();
+          showToast(dict.savedToast);
+          ui.tab = 'daily';
+          renderAll();
+        });
+      }
+
+      // ---- TAB 5: INDIAN DIET, MACRO & BUDGET PLANNER ----
+      function renderDietView(main) {
+        const dict = t();
+        const diet = data.diet;
+        const w = Number(diet.weight) || 60;
+        const baseKcal = w * 24;
+        const adj = diet.goal === 'F' ? -200 : diet.goal === 'G' ? 200 : 0;
+        const targetKcal = baseKcal + adj;
+        const targetP = +(w * 2.0).toFixed(1);
+        const targetF = +(w * 0.7).toFixed(1);
+        const targetC = +((targetKcal - (targetP * 4 + targetF * 9)) / 4).toFixed(1);
+        const targetFib = +((targetKcal / 1000) * 14).toFixed(1);
+
+        let actKcal = 0, actP = 0, actC = 0, actF = 0, actFib = 0, dailyCost = 0;
+        const rows = diet.items.map((it, idx) => {
+          const food = FOOD_DB.find(f => f.id === Number(it.foodId)) || FOOD_DB[0];
+          const g = Number(it.grams) || 0;
+          const mult = food.baseG ? (g / food.baseG) : 0;
+          const kcal = food.kcal * mult, p = food.p * mult, c = food.c * mult, f = food.f * mult, fib = food.fib * mult;
+          const cost = (g / 100) * food.price100;
+          actKcal += kcal; actP += p; actC += c; actF += f; actFib += fib; dailyCost += cost;
+          return { idx, meal: it.meal, food, g, kcal, p, c, f, fib, cost };
+        });
+
+        const nutrients = [
+          { label: 'Calories (kcal)', tgt: targetKcal, act: actKcal },
+          { label: 'Protein (g)', tgt: targetP, act: actP },
+          { label: 'Carbs (g)', tgt: targetC, act: actC },
+          { label: 'Fat (g)', tgt: targetF, act: actF },
+          { label: 'Fiber (g)', tgt: targetFib, act: actFib }
+        ];
+
+        main.innerHTML = `
+          <div class="space-y-4">
+            <div class="surface-card rounded-xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-sm font-bold">${esc(dict.dietTitle)}</h2>
+                <button id="diet-print" type="button" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs cursor-pointer no-print">${esc(dict.print)}</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.client)}</label>
+                  <input id="diet-name" type="text" list="client-id-datalist" value="${esc(diet.clientName)}" class="input-field" />
+                </div>
+                <div>
+                  <label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.weightKg)}</label>
+                  <input id="diet-wt" type="number" step="0.5" value="${esc(diet.weight)}" class="input-field tabular" />
+                </div>
+                <div>
+                  <label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.goal)}</label>
+                  <select id="diet-goal" class="input-field">
+                    <option value="F" ${diet.goal === 'F' ? 'selected' : ''}>${esc(dict.goalF)}</option>
+                    <option value="M" ${diet.goal === 'M' ? 'selected' : ''}>${esc(dict.goalM)}</option>
+                    <option value="G" ${diet.goal === 'G' ? 'selected' : ''}>${esc(dict.goalG)}</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Target vs Actual + Cost KPIs -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-8 surface-card rounded-xl p-4 space-y-2.5">
+                <div class="grid grid-cols-4 text-xs font-semibold text-[var(--muted-foreground)] border-b border-[var(--border)] pb-1.5">
+                  <div>Nutrient</div><div class="text-right">Target</div><div class="text-right">${esc(dict.actual)}</div><div class="text-right">${esc(dict.variance)}</div>
+                </div>
+                ${nutrients.map(n => {
+                  const diff = +(n.act - n.tgt).toFixed(1);
+                  return `
+                    <div class="grid grid-cols-4 text-xs sm:text-sm tabular items-center">
+                      <div class="font-medium">${esc(n.label)}</div>
+                      <div class="text-right">${n.tgt.toFixed(1)}</div>
+                      <div class="text-right font-semibold">${n.act.toFixed(1)}</div>
+                      <div class="text-right font-semibold" style="color:${Math.abs(diff) <= n.tgt * 0.1 ? 'var(--success)' : diff > 0 ? 'var(--warning)' : 'var(--error)'}">${diff >= 0 ? '+' : ''}${diff}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-2.5">
+                <div class="surface-card rounded-xl p-4">
+                  <div class="text-xs text-[var(--muted-foreground)]">${esc(dict.dailyCost)}</div>
+                  <div class="text-2xl font-bold tabular mt-1">${fmtInr(Math.round(dailyCost))}</div>
+                </div>
+                <div class="surface-card rounded-xl p-4">
+                  <div class="text-xs text-[var(--muted-foreground)]">${esc(dict.monthlyCost)}</div>
+                  <div class="text-2xl font-bold tabular mt-1" style="color:var(--primary)">${fmtInr(Math.round(dailyCost * 30))}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Meal Plan Table -->
+            <div class="surface-card rounded-xl overflow-hidden">
+              <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold">Daily Meal Plan (${rows.length})</h3>
+                <button id="diet-add-row" type="button" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer no-print">${esc(dict.addFood)}</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs">
+                  <thead class="surface-subtle text-[var(--muted-foreground)] text-left">
+                    <tr>
+                      <th class="py-2 pl-3 pr-2">Meal</th>
+                      <th class="py-2 px-2 min-w-[200px]">Food (Veg / Non-Veg)</th>
+                      <th class="py-2 px-2 text-center">Grams</th>
+                      <th class="py-2 px-2 text-right">kcal</th>
+                      <th class="py-2 px-2 text-right">P (g)</th>
+                      <th class="py-2 px-2 text-right">C (g)</th>
+                      <th class="py-2 px-2 text-right">F (g)</th>
+                      <th class="py-2 px-2 text-right">₹/day</th>
+                      <th class="py-2 px-2 text-right">₹/mo</th>
+                      <th class="py-2 pl-1 pr-3 no-print"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rows.map(r => `
+                      <tr class="border-t border-[var(--card-border)]" data-didx="${r.idx}">
+                        <td class="py-2 pl-3 pr-2"><input type="text" data-df="meal" value="${esc(r.meal)}" class="input-field !py-1 text-xs min-w-[130px]" /></td>
+                        <td class="py-2 px-2">
+                          <select data-df="foodId" class="input-field !py-1 text-xs">
+                            ${FOOD_DB.map(fd => `<option value="${fd.id}" ${fd.id === r.food.id ? 'selected' : ''}>${fd.id} · ${esc(fd.name)} (${fd.diet})</option>`).join('')}
+                          </select>
+                        </td>
+                        <td class="py-2 px-2"><input type="number" data-df="grams" value="${r.g}" class="input-field !py-1 text-xs text-center tabular !w-20 mx-auto" /></td>
+                        <td class="py-2 px-2 text-right tabular">${r.kcal.toFixed(0)}</td>
+                        <td class="py-2 px-2 text-right tabular font-semibold">${r.p.toFixed(1)}</td>
+                        <td class="py-2 px-2 text-right tabular">${r.c.toFixed(1)}</td>
+                        <td class="py-2 px-2 text-right tabular">${r.f.toFixed(1)}</td>
+                        <td class="py-2 px-2 text-right tabular">${fmtInr(Math.round(r.cost))}</td>
+                        <td class="py-2 px-2 text-right tabular text-[var(--muted-foreground)]">${fmtInr(Math.round(r.cost * 30))}</td>
+                        <td class="py-2 pl-1 pr-3 no-print"><button type="button" data-d-del="${r.idx}" class="btn-ghost p-1 rounded cursor-pointer" style="color:var(--error)">✕</button></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('diet-print').addEventListener('click', () => window.print());
+        document.getElementById('diet-name').addEventListener('input', (e) => { diet.clientName = e.target.value; saveState(); });
+        document.getElementById('diet-wt').addEventListener('change', (e) => { diet.weight = Number(e.target.value) || 60; saveState(); renderAll(); });
+        document.getElementById('diet-goal').addEventListener('change', (e) => { diet.goal = e.target.value; saveState(); renderAll(); });
+        document.getElementById('diet-add-row').addEventListener('click', () => {
+          diet.items.push({ meal: `Meal ${diet.items.length + 1}`, foodId: 201, grams: 100 });
+          saveState();
+          renderAll();
+        });
+        main.querySelectorAll('[data-didx] input, [data-didx] select').forEach(el => {
+          el.addEventListener('change', () => {
+            const idx = Number(el.closest('[data-didx]').dataset.didx);
+            diet.items[idx][el.dataset.df] = el.dataset.df === 'meal' ? el.value : Number(el.value);
+            saveState();
+            renderAll();
+          });
+        });
+        main.querySelectorAll('[data-d-del]').forEach(b => b.addEventListener('click', () => {
+          diet.items.splice(Number(b.dataset.dDel), 1);
+          saveState();
+          renderAll();
+        }));
+      }
+
+      // ---- MODALS ----
+      function closeModal() {
+        document.getElementById('modal-root').innerHTML = '';
+        document.body.style.overflow = '';
+      }
+      function showModal(title, bodyHtml, maxW = 'max-w-2xl') {
+        document.getElementById('modal-root').innerHTML = `
+          <div id="m-overlay" class="fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="surface-card w-full ${maxW} rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden" role="dialog" aria-modal="true">
+              <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0">
+                <h2 class="text-sm sm:text-base font-bold truncate">${esc(title)}</h2>
+                <button id="m-x" type="button" class="btn-ghost p-1.5 rounded-lg cursor-pointer">✕</button>
+              </div>
+              <div id="m-body" class="p-4 overflow-y-auto flex-1">${bodyHtml}</div>
+            </div>
+          </div>`;
+        document.body.style.overflow = 'hidden';
+        document.getElementById('m-x').addEventListener('click', closeModal);
+        document.getElementById('m-overlay').addEventListener('click', (e) => { if (e.target.id === 'm-overlay') closeModal(); });
+        return document.getElementById('m-body');
+      }
+      function confirmModal(msg, onOk) {
+        const b = showModal('Confirm', `<p class="text-sm text-[var(--muted-foreground)]">${esc(msg)}</p><div class="flex justify-end gap-2 mt-5"><button id="c-no" class="btn-secondary px-3 py-1.5 rounded-lg text-xs cursor-pointer">${esc(t().cancel)}</button><button id="c-yes" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer" style="background:var(--error);color:#fff">${esc(t().delete)}</button></div>`, 'max-w-sm');
+        b.querySelector('#c-no').addEventListener('click', closeModal);
+        b.querySelector('#c-yes').addEventListener('click', () => { closeModal(); onOk(); });
+      }
+
+      // Quick Profile Search Modal (Header button — mirrors Excel section 1!)
+      function openQuickSearchModal() {
+        const b = showModal(t().quickSearchTitle, `
+          <div class="space-y-3">
+            <input id="qs-input" type="search" list="client-id-datalist" class="input-field" placeholder="${esc(t().clientIdOrName)}" autofocus />
+            <div id="qs-result" class="text-xs text-[var(--muted-foreground)] py-4 text-center">उदा. 2568, 1955, 2594, 5 किंवा नाव टाका.</div>
+          </div>
+        `, 'max-w-lg');
+        const inp = b.querySelector('#qs-input');
+        const res = b.querySelector('#qs-result');
+        inp.addEventListener('input', () => {
+          const cl = findClientByQuery(inp.value);
+          if (!cl) { res.innerHTML = `<div class="py-4 text-center text-[var(--muted-foreground)]">कोणताही क्लायंट सापडला नाही.</div>`; return; }
+          const inc = Math.round((Number(cl.ptPay) || 0) * 0.5);
+          res.innerHTML = `
+            <div class="surface-subtle rounded-xl p-4 text-left space-y-2.5 text-xs">
+              <div class="flex items-center justify-between"><span class="text-base font-bold text-[var(--foreground)]">#${esc(cl.id)} ${esc(cl.name)}</span><span class="${cl.ptStatus === 'Paid' ? 'badge-success' : 'badge-neutral'} px-2 py-0.5 rounded-full">${esc(cl.ptStatus)}</span></div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>Mobile: <strong class="text-[var(--foreground)] tabular">${esc(cl.phone || '—')}</strong></div>
+                <div>Batch: <strong class="text-[var(--foreground)] tabular">${esc(cl.timing || '—')}</strong></div>
+                <div>Gym Pay: <strong class="text-[var(--foreground)] tabular">${cl.gymPay === 'Free' ? 'Free' : (cl.gymPay ? fmtInr(cl.gymPay) : '—')}</strong></div>
+                <div>Gym Exp: <strong class="text-[var(--foreground)] tabular">${formatShortDate(cl.gymExpiry)}</strong></div>
+                <div>PT Pay: <strong class="text-[var(--foreground)] tabular">${cl.ptPay ? fmtInr(cl.ptPay) : '—'}</strong></div>
+                <div>50% Inc: <strong class="tabular" style="color:var(--success)">${inc ? fmtInr(inc) : '—'}</strong></div>
+                <div>PT Expiry: <strong class="text-[var(--foreground)] tabular">${formatShortDate(cl.ptExpiry)}</strong></div>
+                <div>PT Left: <strong class="text-[var(--foreground)] tabular">${cl.ptLeft || 0}</strong></div>
+              </div>
+              <div class="flex gap-2 pt-2">
+                <button id="qs-open-prof" class="btn-secondary flex-1 py-1.5 rounded-lg font-medium cursor-pointer">Full History</button>
+                <button id="qs-log-now" class="btn-primary flex-1 py-1.5 rounded-lg font-semibold cursor-pointer">+ Log Workout</button>
+              </div>
+            </div>`;
+          res.querySelector('#qs-open-prof').addEventListener('click', () => { closeModal(); openClientDetailModal(cl.id); });
+          res.querySelector('#qs-log-now').addEventListener('click', () => { closeModal(); openLogModal({ date: ui.selectedDate, clientId: cl.id }); });
+        });
+        setTimeout(() => inp.focus(), 50);
+      }
+
+      // Detailed Workout Log Modal
+      function openLogModal({ editLog = null, date = ui.selectedDate, clientId = '' } = {}) {
+        const dict = t();
+        const l = editLog || { date, clientId: clientId || data.clients[0]?.id || '', workout: '', status: 'completed', exercises: [{ name: '', sets: 3, reps: '10-12', weight: '' }], notes: '' };
+        const initEx = (l.exercises && l.exercises.length) ? l.exercises : [{ name: '', sets: 3, reps: '10-12', weight: '' }];
+        const b = showModal(editLog ? 'वर्कआउट संपादित करा' : 'सविस्तर वर्कआउट नोंदवा', `
+          <form id="lm-form" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.date)}</label><input id="lm-date" type="date" value="${esc(l.date)}" class="input-field tabular" required /></div>
+              <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.client)}</label><select id="lm-client" class="input-field">${data.clients.map(c => `<option value="${esc(c.id)}" ${c.id === l.clientId ? 'selected' : ''}>#${esc(c.id)} — ${esc(c.name)}</option>`).join('')}</select></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2"><label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.workout)}</label><input id="lm-workout" type="text" value="${esc(l.workout)}" placeholder="Chest, Legs, Cardio..." class="input-field" /></div>
+              <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.status)}</label><select id="lm-status" class="input-field"><option value="completed" ${l.status === 'completed' ? 'selected' : ''}>${esc(dict.completed)}</option><option value="absent" ${l.status === 'absent' ? 'selected' : ''}>${esc(dict.absent)}</option><option value="in_progress" ${l.status === 'in_progress' ? 'selected' : ''}>${esc(dict.inProgress)}</option></select></div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-semibold">Exercises (Sets × Reps · Weight)</div>
+              <div id="lm-ex-list" class="space-y-1.5">
+                ${initEx.map(ex => `<div class="lm-ex grid grid-cols-12 gap-1.5"><input list="exercise-datalist" class="input-field col-span-6 !py-1 text-xs e-n" placeholder="Exercise" value="${esc(ex.name || '')}" /><input class="input-field col-span-2 !py-1 text-xs text-center e-s" placeholder="Sets" value="${esc(ex.sets ?? '')}" /><input class="input-field col-span-2 !py-1 text-xs text-center e-r" placeholder="Reps" value="${esc(ex.reps ?? '')}" /><input class="input-field col-span-2 !py-1 text-xs text-center e-w" placeholder="kg" value="${esc(ex.weight ?? '')}" /></div>`).join('')}
+              </div>
+              <button type="button" id="lm-add-ex" class="btn-secondary w-full py-1.5 rounded-lg text-xs cursor-pointer">+ Add Exercise</button>
+            </div>
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.notes)}</label><textarea id="lm-notes" rows="2" class="input-field">${esc(l.notes || '')}</textarea></div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
+              <button type="button" id="lm-cancel" class="btn-secondary px-4 py-2 rounded-lg text-xs cursor-pointer">${esc(dict.cancel)}</button>
+              <button type="submit" class="btn-primary px-5 py-2 rounded-lg text-xs font-semibold cursor-pointer">${esc(dict.save)}</button>
+            </div>
+          </form>
+        `, 'max-w-xl');
+        b.querySelector('#lm-add-ex').addEventListener('click', () => {
+          b.querySelector('#lm-ex-list').insertAdjacentHTML('beforeend', `<div class="lm-ex grid grid-cols-12 gap-1.5"><input list="exercise-datalist" class="input-field col-span-6 !py-1 text-xs e-n" placeholder="Exercise" /><input class="input-field col-span-2 !py-1 text-xs text-center e-s" value="3" /><input class="input-field col-span-2 !py-1 text-xs text-center e-r" value="10-12" /><input class="input-field col-span-2 !py-1 text-xs text-center e-w" placeholder="kg" /></div>`);
+        });
+        b.querySelector('#lm-cancel').addEventListener('click', closeModal);
+        b.querySelector('#lm-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const st = b.querySelector('#lm-status').value;
+          const dt = b.querySelector('#lm-date').value;
+          const exs = st === 'absent' ? [] : Array.from(b.querySelectorAll('.lm-ex')).map(r => ({
+            name: r.querySelector('.e-n').value.trim(),
+            sets: r.querySelector('.e-s').value.trim(),
+            reps: r.querySelector('.e-r').value.trim(),
+            weight: r.querySelector('.e-w').value.trim()
+          })).filter(x => x.name);
+          const payload = { id: editLog ? editLog.id : uid('log'), date: dt, clientId: b.querySelector('#lm-client').value, workout: st === 'absent' ? '' : b.querySelector('#lm-workout').value.trim(), status: st, exercises: exs, notes: b.querySelector('#lm-notes').value.trim() };
+          if (editLog) { const idx = data.logs.findIndex(x => x.id === editLog.id); if (idx >= 0) data.logs[idx] = payload; }
+          else data.logs.push(payload);
+          ui.selectedDate = dt;
+          ui.calendarMonth = dt.slice(0, 7);
+          saveState();
+          closeModal();
+          showToast(dict.savedToast);
+          renderAll();
+        });
+      }
+
+      // Add/Edit Client Modal
+      function openClientModal(clientId) {
+        const dict = t();
+        const existing = clientId ? clientById(clientId) : null;
+        const c = existing || { id: '', name: '', phone: '', sessionStart: todayISO(), gymPay: '', gymExpiry: '', ptStatus: 'None', ptPay: '', ptExpiry: addDaysISO(todayISO(), 30), ptLeft: 0, timing: '06:00 AM', notes: '' };
+        const b = showModal(existing ? `Edit: ${existing.name}` : 'नवीन क्लायंट जोडा', `
+          <form id="cl-form" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">Client ID *</label><input id="cf-id" type="text" value="${esc(c.id)}" class="input-field font-mono" ${existing ? 'readonly' : 'required'} /></div>
+              <div class="sm:col-span-2"><label class="block text-xs text-[var(--muted-foreground)] mb-1">Client Name *</label><input id="cf-name" type="text" value="${esc(c.name)}" class="input-field" required /></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.mobile)}</label><input id="cf-phone" type="tel" value="${esc(c.phone)}" class="input-field tabular" /></div>
+              <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.timing)}</label><input id="cf-timing" type="text" value="${esc(c.timing)}" placeholder="06:00 AM" class="input-field" /></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.gymPay)} (₹ / Free)</label><input id="cf-gpay" type="text" value="${esc(c.gymPay)}" class="input-field tabular" /></div>
+              <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.gymExpiry)}</label><input id="cf-gexp" type="date" value="${esc(c.gymExpiry)}" class="input-field tabular" /></div>
+              <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.ptStatus)}</label><select id="cf-ptst" class="input-field"><option value="None" ${c.ptStatus === 'None' ? 'selected' : ''}>None</option><option value="Paid" ${c.ptStatus === 'Paid' ? 'selected' : ''}>Paid</option><option value="Pending" ${c.ptStatus === 'Pending' ? 'selected' : ''}>Pending</option></select></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.sessionStart)}</label><input id="cf-start" type="date" value="${esc(c.sessionStart)}" class="input-field tabular" /></div>
+              <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.ptPay)} (₹)</label><input id="cf-ptpay" type="number" value="${esc(c.ptPay)}" class="input-field tabular" /></div>
+              <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.ptExpiry)}</label><input id="cf-ptexp" type="date" value="${esc(c.ptExpiry)}" class="input-field tabular" /></div>
+              <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.ptLeft)}</label><input id="cf-ptleft" type="number" value="${esc(c.ptLeft)}" class="input-field tabular" /></div>
+            </div>
+            <div><label class="block text-xs text-[var(--muted-foreground)] mb-1">${esc(dict.notes)}</label><textarea id="cf-notes" rows="2" class="input-field">${esc(c.notes || '')}</textarea></div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
+              <button type="button" id="cf-cancel" class="btn-secondary px-4 py-2 rounded-lg text-xs cursor-pointer">${esc(dict.cancel)}</button>
+              <button type="submit" class="btn-primary px-5 py-2 rounded-lg text-xs font-semibold cursor-pointer">${esc(dict.save)}</button>
+            </div>
+          </form>
+        `, 'max-w-xl');
+        b.querySelector('#cf-start').addEventListener('change', (e) => {
+          if (e.target.value) b.querySelector('#cf-ptexp').value = addDaysISO(e.target.value, 30);
+        });
+        b.querySelector('#cf-cancel').addEventListener('click', closeModal);
+        b.querySelector('#cl-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const id = b.querySelector('#cf-id').value.trim();
+          const name = b.querySelector('#cf-name').value.trim();
+          if (!id || !name) return;
+          if (!existing && clientById(id)) { showToast('Client ID already exists!', 'error'); return; }
+          const gpRaw = b.querySelector('#cf-gpay').value.trim();
+          const obj = {
+            id, name,
+            phone: b.querySelector('#cf-phone').value.trim(),
+            timing: b.querySelector('#cf-timing').value.trim(),
+            gymPay: gpRaw.toLowerCase() === 'free' ? 'Free' : (Number(gpRaw) || 0),
+            gymExpiry: b.querySelector('#cf-gexp').value,
+            ptStatus: b.querySelector('#cf-ptst').value,
+            sessionStart: b.querySelector('#cf-start').value,
+            ptPay: Number(b.querySelector('#cf-ptpay').value) || 0,
+            ptExpiry: b.querySelector('#cf-ptexp').value,
+            ptLeft: Number(b.querySelector('#cf-ptleft').value) || 0,
+            notes: b.querySelector('#cf-notes').value.trim()
+          };
+          if (existing) { const idx = data.clients.findIndex(x => x.id === existing.id); data.clients[idx] = obj; }
+          else data.clients.push(obj);
+          saveState();
+          closeModal();
+          showToast(dict.savedToast);
+          renderAll();
+        });
+      }
+
+      // Client Detail Modal (History + Body Measurements!)
+      function openClientDetailModal(clientId) {
+        const dict = t();
+        const cl = clientById(clientId);
+        if (!cl) return;
+        const logs = data.logs.filter(l => l.clientId === cl.id).sort((a, b) => b.date.localeCompare(a.date));
+        const ms = (data.measurements[cl.id] || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+        const inc = Math.round((Number(cl.ptPay) || 0) * 0.5);
+
+        const b = showModal(`#${cl.id} — ${cl.name}`, `
+          <div class="space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="surface-subtle rounded-lg p-2.5"><div class="text-[var(--muted-foreground)]">${esc(dict.mobile)}</div><div class="font-semibold tabular">${esc(cl.phone || '—')}</div></div>
+              <div class="surface-subtle rounded-lg p-2.5"><div class="text-[var(--muted-foreground)]">${esc(dict.timing)}</div><div class="font-semibold tabular">${esc(cl.timing || '—')}</div></div>
+              <div class="surface-subtle rounded-lg p-2.5"><div class="text-[var(--muted-foreground)]">PT Pay / 50%</div><div class="font-semibold tabular">${cl.ptPay ? `${fmtInr(cl.ptPay)} / ${fmtInr(inc)}` : '—'}</div></div>
+              <div class="surface-subtle rounded-lg p-2.5"><div class="text-[var(--muted-foreground)]">${esc(dict.ptLeft)}</div><div class="font-semibold tabular">${cl.ptLeft || 0}</div></div>
+            </div>
+
+            <div class="surface-subtle rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between"><h3 class="text-xs font-bold">${esc(dict.measurements)} (Weight / Chest / Arms / Waist / Thighs)</h3><button id="cd-add-m" type="button" class="btn-secondary px-2 py-1 rounded text-xs cursor-pointer">${esc(dict.addMeasurement)}</button></div>
+              <div id="cd-m-form" class="hidden grid grid-cols-2 sm:grid-cols-6 gap-1.5 pt-1">
+                <input id="m-dt" type="date" value="${todayISO()}" class="input-field !py-1 text-xs col-span-2 sm:col-span-1" />
+                <input id="m-wt" type="number" step="0.1" placeholder="Wt kg" class="input-field !py-1 text-xs" />
+                <input id="m-ch" type="number" step="0.1" placeholder="Chest" class="input-field !py-1 text-xs" />
+                <input id="m-ar" type="number" step="0.1" placeholder="Arms" class="input-field !py-1 text-xs" />
+                <input id="m-wa" type="number" step="0.1" placeholder="Waist" class="input-field !py-1 text-xs" />
+                <input id="m-th" type="number" step="0.1" placeholder="Thighs" class="input-field !py-1 text-xs" />
+                <button id="m-save" type="button" class="btn-primary col-span-2 sm:col-span-6 py-1 rounded text-xs font-semibold cursor-pointer">${esc(dict.save)}</button>
+              </div>
+              ${ms.length ? `<div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="text-[var(--muted-foreground)] text-left"><th>Date</th><th>Wt (kg)</th><th>Chest</th><th>Arms</th><th>Waist</th><th>Thighs</th></tr></thead><tbody>${ms.map(x => `<tr class="border-t border-[var(--card-border)] tabular"><td class="py-1">${formatShortDate(x.date)}</td><td>${esc(x.weight || '—')}</td><td>${esc(x.chest || '—')}</td><td>${esc(x.arms || '—')}</td><td>${esc(x.waist || '—')}</td><td>${esc(x.thighs || '—')}</td></tr>`).join('')}</tbody></table></div>` : `<div class="text-xs text-[var(--muted-foreground)]">अजून माप नोंदवलेले नाही.</div>`}
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">Date-wise Workout History (${logs.length})</h3>
+                <button id="cd-log" type="button" class="btn-primary px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">+ Log</button>
+              </div>
+              ${logs.length ? logs.map(l => `
+                <div class="surface-subtle rounded-lg p-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
+                  <div><strong>${formatShortDate(l.date)}</strong> — ${l.status === 'absent' ? 'ABSENT ❌' : esc(l.workout || '—')}${l.notes ? `<div class="text-[var(--muted-foreground)]">${esc(l.notes)}</div>` : ''}</div>
+                  ${statusBadge(l.status)}
+                </div>
+              `).join('') : `<div class="text-xs text-[var(--muted-foreground)] text-center py-3">${esc(dict.emptyDate)}</div>`}
+            </div>
+          </div>
+        `, 'max-w-2xl');
+
+        b.querySelector('#cd-add-m').addEventListener('click', () => b.querySelector('#cd-m-form').classList.toggle('hidden'));
+        b.querySelector('#m-save').addEventListener('click', () => {
+          const entry = {
+            date: b.querySelector('#m-dt').value || todayISO(),
+            weight: b.querySelector('#m-wt').value,
+            chest: b.querySelector('#m-ch').value,
+            arms: b.querySelector('#m-ar').value,
+            waist: b.querySelector('#m-wa').value,
+            thighs: b.querySelector('#m-th').value
+          };
+          if (!data.measurements[cl.id]) data.measurements[cl.id] = [];
+          data.measurements[cl.id].push(entry);
+          saveState();
+          showToast(dict.savedToast);
+          openClientDetailModal(cl.id);
+        });
+        b.querySelector('#cd-log').addEventListener('click', () => { closeModal(); openLogModal({ date: ui.selectedDate, clientId: cl.id }); });
+      }
+
+      // ---- EXPORT & BACKUP ----
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      function csvCell(v) { return `"${String(v ?? '').replace(/"/g, '""')}"`; }
+      function exportLogsCSV(list) {
+        const rows = [['Date', 'Client ID', 'Client Name', 'Timing', 'Workout', 'Status', 'Exercises', 'Notes'].map(csvCell).join(',')];
+        list.slice().sort((a, b) => b.date.localeCompare(a.date)).forEach(l => {
+          const cl = clientById(l.clientId);
+          const exTxt = (l.exercises || []).map(e => `${e.name}(${e.summary || `${e.sets}x${e.reps} ${e.weight}`})`).join('; ');
+          rows.push([l.date, l.clientId, cl?.name || '', cl?.timing || '', l.workout, l.status, exTxt, l.notes || ''].map(csvCell).join(','));
+        });
+        downloadFile('\uFEFF' + rows.join('\n'), `rg_fitness_workouts_${todayISO()}.csv`, 'text/csv;charset=utf-8;');
+        showToast(t().exportedToast);
+      }
+      function exportClientsCSV() {
+        const rows = [['Client ID', 'Name', 'Mobile', 'Batch', 'Session Start', 'Gym Pay', 'Gym Expiry', 'PT Status', 'PT Pay', 'Incentive (50%)', 'PT Expiry', 'PT Left', 'Notes'].map(csvCell).join(',')];
+        data.clients.forEach(c => {
+          rows.push([c.id, c.name, c.phone, c.timing, c.sessionStart, c.gymPay, c.gymExpiry, c.ptStatus, c.ptPay, Math.round((Number(c.ptPay) || 0) * 0.5), c.ptExpiry, c.ptLeft, c.notes].map(csvCell).join(','));
+        });
+        downloadFile('\uFEFF' + rows.join('\n'), `rg_fitness_clients_${todayISO()}.csv`, 'text/csv;charset=utf-8;');
+        showToast(t().exportedToast);
+      }
+      function openDataModal() {
+        const dict = t();
+        const b = showModal(dict.backupTitle, `
+          <div class="space-y-3">
+            <p class="text-xs text-[var(--muted-foreground)]">${esc(dict.backupDesc)}</p>
+            <button id="dm-json" class="btn-primary w-full py-2.5 px-4 rounded-lg text-xs font-semibold text-left flex justify-between cursor-pointer"><span>${esc(dict.downloadJson)}</span><span class="tabular">${data.clients.length} / ${data.logs.length}</span></button>
+            <button id="dm-restore" class="btn-secondary w-full py-2.5 px-4 rounded-lg text-xs font-medium text-left cursor-pointer">${esc(dict.restoreJson)}</button>
+            <button id="dm-csv-l" class="btn-secondary w-full py-2.5 px-4 rounded-lg text-xs font-medium text-left cursor-pointer">${esc(dict.exportLogsCsv)}</button>
+            <button id="dm-csv-c" class="btn-secondary w-full py-2.5 px-4 rounded-lg text-xs font-medium text-left cursor-pointer">${esc(dict.exportClientsCsv)}</button>
+            <div class="pt-3 border-t border-[var(--border)] flex flex-wrap justify-between gap-2">
+              <button id="dm-reset" class="btn-secondary px-3 py-1.5 rounded-lg text-xs cursor-pointer">${esc(dict.reloadExcel)}</button>
+              <button id="dm-clear" class="badge-error px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">${esc(dict.clearAll)}</button>
+            </div>
+          </div>
+        `, 'max-w-md');
+        b.querySelector('#dm-json').addEventListener('click', () => { downloadFile(JSON.stringify(data, null, 2), `rg_fitness_backup_${todayISO()}.json`, 'application/json'); showToast(dict.exportedToast); });
+        b.querySelector('#dm-restore').addEventListener('click', () => document.getElementById('import-json-input').click());
+        b.querySelector('#dm-csv-l').addEventListener('click', () => exportLogsCSV(data.logs));
+        b.querySelector('#dm-csv-c').addEventListener('click', () => exportClientsCSV());
+        b.querySelector('#dm-reset').addEventListener('click', () => { const lang = data.lang; data = buildSeedState(); data.lang = lang; ui.selectedDate = '2026-12-10'; ui.calendarMonth = '2026-12'; saveState(); closeModal(); showToast(dict.savedToast); renderAll(); });
+        b.querySelector('#dm-clear').addEventListener('click', () => confirmModal('सर्व डेटा कायमचा पुसायचा का?', () => { data.clients = []; data.logs = []; data.measurements = {}; saveState(); showToast(dict.deletedToast); renderAll(); }));
+      }
+
+      // ---- GLOBAL EVENTS ----
+      document.getElementById('btn-lang-toggle').addEventListener('click', () => { data.lang = data.lang === 'mr' ? 'en' : 'mr'; saveState(); renderAll(); });
+      document.getElementById('btn-data-modal').addEventListener('click', openDataModal);
+      document.getElementById('btn-quick-search-open').addEventListener('click', openQuickSearchModal);
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const p = JSON.parse(String(r.result));
+            if (!p || !Array.isArray(p.clients) || !Array.isArray(p.logs)) throw new Error();
+            data = { ...buildSeedState(), ...p };
+            saveState(); closeModal(); showToast(t().importedToast); renderAll();
+          } catch (err) { showToast('Invalid JSON backup', 'error'); }
+          e.target.value = '';
+        };
+        r.readAsText(f);
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+      function renderAll() {
+        populateDatalists();
+        renderHeader();
+        renderStorageWarning();
+        const main = document.getElementById('main-content');
+        if (ui.tab === 'daily') renderDailyView(main);
+        else if (ui.tab === 'history') renderHistoryView(main);
+        else if (ui.tab === 'clients') renderClientsView(main);
+        else if (ui.tab === 'ppl') renderPplView(main);
+        else if (ui.tab === 'diet') renderDietView(main);
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
